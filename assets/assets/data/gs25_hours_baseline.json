@@ -1,0 +1,17 @@
+{
+  "description": "GS25 영업시간 기준선. 공식 영업시간 출처가 없는 GS25는 제3자 점포 목록을 기본값으로만 쓰고, 모든 표기에 '추정'을 붙인다. 점포별 영업시간을 지어내서 넣지 않는다.",
+  "fetchedAt": "2026-12-11",
+  "note": "비공식 목록이라 오래됐을 수 있다. gs25.gsretail.com은 검색 로봇 접속을 차단하므로 앱 안에서 긁지 않는다. GS25 공식 앱 '우리동네GS'의 24시 영업점 필터가 공식 확인 수단이다. 앱 안 '열려 있나요?' 사용자 제보가 이 추정을 덮어쓴다.",
+  "rule": {
+    "brand": "GS25",
+    "businessHoursEstimated": true,
+    "businessHoursKnown": false,
+    "closeMinutes": 1440,
+    "default24hEstimated": true,
+    "openMinutes": 0,
+    "warning": "24시간을 open == close 로 인코딩하지 않는다. isOpenAt은 open == close를 닫힘으로 본다."
+  },
+  "source": "제3자 점포 목록 (cocofun GS25 목록, 13,632곳, '24시간' 태그 기준)",
+  "sourceUrl": "https://cocofun.com/stores.php?brand=GS25",
+  "stores": []
+}

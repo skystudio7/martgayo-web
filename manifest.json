@@ -1,0 +1,29 @@
+{
+    "name": "마트가요",
+    "short_name": "마트가요",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#FFFEFA",
+    "theme_color": "#147C42",
+    "description": "주변 마트·편의점 영업시간과 휴업일을 위치 기반으로 확인해요.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-256.png",
+            "sizes": "256x256",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
