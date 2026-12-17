@@ -46,6 +46,7 @@ compatibility with Flutter's SVG renderer; the path shapes are unchanged.
 - monomart (모노마트): https://lfmono6.cdn-nhncommerce.com/data/skin/mobile/moment/images/common/pc/logo.svg (official mobile site header logo, SVG unchanged).
 - badamart (수협바다마트): https://www.shretail.co.kr/images/common/logo.gif, the 수협유통 corporate logo of the chain's operator. The site publishes no 수협바다마트 wordmark of its own; white background made transparent, shapes unchanged.
 - ymart (와이마트): https://y-mart.net/about/ci.php (official 와이마트물류 CI page; ci_logo.png, transparent as published).
-- segyeromart (세계로마트): official 세계로마트 app icon (App Store id1495756423, (주)아롬엠앤씨); the chain publishes no homepage or wordmark file, so the SGR diamond mark from the icon is used with the white field made transparent, shapes unchanged.
+- segyeromart (세계로마트): SGR diamond + 세계로마트 wordmark lockup from the chain's martjob company logo image (https://date.shopma.net/images/martjob/corp/202402/sgc1032_20240223101536.JPG, via https://m.martjob.co.kr/mart-job/19956); white field made transparent (diamond interior white preserved), upscaled 3x, shapes unchanged. Dark variant brightens only the blue wordmark/diamond base.
 - oasis (오아시스마켓): user-provided image (2026-12-15, green OASIS circle wordmark); exterior white background made transparent, interior white letters preserved, trimmed to 588x123.
+
 
