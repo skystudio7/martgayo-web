@@ -246,6 +246,21 @@
       .best-line { margin: 12px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
       .best-line b { color: var(--ink); font-variant-numeric: tabular-nums; }
 
+      /* Start card only: keep the whole card (incl. start button) inside the
+         stage without scrolling. Pause/result cards keep their spacing. */
+      #startOverlay { padding: 14px; }
+      #startOverlay .card { padding: 20px 22px 18px; }
+      #startOverlay .start-head { margin-bottom: 10px; }
+      #startOverlay .start-head h1 { margin-bottom: 4px; }
+      #startOverlay .start-head .sub { line-height: 1.45; }
+      #startOverlay .rules { gap: 5px; margin-bottom: 12px; }
+      #startOverlay .rule { padding: 8px 12px; font-size: 13.5px; line-height: 1.35; }
+      #startOverlay .diff { margin-bottom: 10px; }
+      #startOverlay .diff button { padding: 8px 4px 6px; }
+      #startOverlay .src-note { font-size: 11px; line-height: 1.45; }
+      #startOverlay .big-btn { padding: 13px; }
+      #startOverlay .best-line { margin-top: 6px; }
+
       /* receipt */
       .grade { font-size: 15px; font-weight: 800; color: var(--green-dark); margin: 0 0 2px; }
       .final-score { font-size: 46px; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -322,6 +337,8 @@
         .time-pill { min-width: 96px; min-height: 52px; padding: 7px 10px; border-radius: 14px; }
         .time-bar { width: 70px; }
         .card { padding: 22px 18px 18px; }
+        #startOverlay { padding: 12px; }
+        #startOverlay .card { padding: 18px 16px 16px; }
         .card h1 { font-size: 26px; }
         .start-head h1 { font-size: 24px; }
         .start-head .sub { font-size: 13.5px; }
@@ -1788,3 +1805,4 @@
     </script>
   </body>
 </html>
+
