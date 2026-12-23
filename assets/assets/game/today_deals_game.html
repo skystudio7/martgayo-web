@@ -1,0 +1,1790 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>오늘의 특가 줍줍!</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fff6e3;
+        --surface: #fffdf6;
+        --ink: #16241b;
+        --muted: #5c6f62;
+        --green: #14b86a;
+        --green-dark: #0d9455;
+        --yellow: #ffc531;
+        --red: #e5484d;
+        --line: rgba(22, 36, 27, 0.12);
+        --shadow: 0 18px 44px rgba(11, 80, 52, 0.18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c1410;
+          --surface: #16211a;
+          --ink: #eef6f0;
+          --muted: #9db3a5;
+          --line: rgba(238, 246, 240, 0.14);
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100dvh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-tap-highlight-color: transparent;
+      }
+      button { font-family: inherit; cursor: pointer; min-height: 2.5rem; }
+      .wrap { max-width: 980px; margin: 0 auto; padding: 14px 14px 18px; }
+
+      /* ---------- HUD ---------- */
+      .hud {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .hud-box {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 8px 14px;
+        min-height: 58px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .hud-box.right { align-items: flex-end; text-align: right; }
+      .hud-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); }
+      .hud-value { font-size: 24px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+      .hud-value .unit { font-size: 13px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+      .combo-mult {
+        display: none;
+        background: var(--yellow);
+        color: #4a3400;
+        font-size: 11px; font-weight: 800;
+        border-radius: 999px;
+        padding: 1px 7px;
+        margin-left: 6px;
+        vertical-align: 3px;
+      }
+      .combo-mult.on { display: inline-block; }
+      .golden-badge {
+        display: none;
+        background: #e8a100;
+        color: #fff;
+        font-size: 11px; font-weight: 800;
+        border-radius: 999px;
+        padding: 2px 8px;
+        margin-left: 7px;
+        vertical-align: 4px;
+        white-space: nowrap;
+      }
+      .golden-badge.on { display: inline-block; }
+      .hud-mid { display: flex; align-items: center; gap: 8px; }
+      .time-pill {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 8px 14px;
+        min-height: 58px;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        min-width: 118px;
+      }
+      .time-num { font-size: 24px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+      .time-num.low { color: var(--red); animation: pulse 0.6s ease-in-out infinite alternate; }
+      @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.12); } }
+      .time-bar { width: 90px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 3px; }
+      .time-bar > div { height: 100%; width: 100%; border-radius: 999px; background: var(--green); transition: width 0.2s linear; }
+      .time-bar > div.low { background: var(--red); }
+      .icon-btn {
+        width: 44px; height: 44px; min-height: 44px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        display: grid; place-items: center;
+        padding: 0;
+      }
+      .icon-btn svg { width: 20px; height: 20px; }
+      .icon-btn:disabled { opacity: 0.35; cursor: default; }
+
+      /* ---------- Stage ---------- */
+      .stage {
+        position: relative;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        height: clamp(460px, 68dvh, 640px);
+        background: #fff3d9;
+        outline: none;
+      }
+      .stage:focus-visible { box-shadow: 0 0 0 3px var(--green), var(--shadow); }
+      canvas#game {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%;
+        display: block;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .hint {
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+        margin: 10px 0 0;
+      }
+      .hint kbd {
+        font-family: inherit;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: 6px;
+        padding: 0 6px;
+        font-size: 12px;
+      }
+
+      /* ---------- Overlays ---------- */
+      .overlay {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        padding: 18px;
+        background: rgba(9, 38, 25, 0.45);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        z-index: 5;
+      }
+      .overlay[hidden] { display: none; }
+      .card {
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 22px;
+        padding: 26px 26px 22px;
+        width: min(430px, 100%);
+        max-height: 100%;
+        overflow-y: auto;
+        text-align: center;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+      }
+      .card h1 { margin: 0 0 6px; font-size: 30px; font-weight: 900; letter-spacing: -0.02em; }
+      .card h1 .accent { color: var(--green); }
+      .card .sub { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; line-height: 1.55; font-weight: 500; }
+      .start-head { display: flex; align-items: center; gap: 6px; text-align: left; margin-bottom: 16px; }
+      .start-head .titles { flex: 1; min-width: 0; }
+      .start-head .sub { margin: 0; }
+      .duo-scene { flex: none; width: 184px; height: auto; animation: duoBob 1.6s ease-in-out infinite alternate; }
+      @keyframes duoBob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+      .rules { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; text-align: left; }
+      .rule {
+        display: flex; align-items: center; gap: 11px;
+        background: var(--bg);
+        border-radius: 14px;
+        padding: 10px 13px;
+        font-size: 14px; font-weight: 600; line-height: 1.4;
+      }
+      .rule .tag {
+        flex: none;
+        font-size: 11.5px; font-weight: 800;
+        border-radius: 7px;
+        padding: 3px 8px;
+        color: #fff;
+        transform: rotate(-3deg);
+      }
+      .tag.sale { background: var(--green); }
+      .tag.pricey { background: var(--red); }
+      .tag.coupon { background: #e8a100; }
+      .tag.time { background: #1c7ed6; }
+      .rule b { font-weight: 800; }
+      .rule .pts { margin-left: auto; flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .pts.plus { color: var(--green-dark); }
+      .pts.minus { color: var(--red); }
+
+      .diff { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+      .diff button {
+        border: 2px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+        border-radius: 14px;
+        padding: 9px 4px 7px;
+        font-size: 15px; font-weight: 800;
+        line-height: 1.25;
+      }
+      .diff button small { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 1px; white-space: nowrap; }
+      .diff button[aria-pressed="true"] { border-color: var(--green); background: rgba(20,184,106,0.12); }
+      .diff button[aria-pressed="true"] small { color: var(--green-dark); }
+
+      .big-btn {
+        width: 100%;
+        border: none;
+        border-radius: 16px;
+        background: var(--green);
+        color: #fff;
+        font-size: 18px; font-weight: 800;
+        padding: 15px;
+        box-shadow: 0 8px 20px rgba(20,184,106,0.4);
+        transition: transform 0.08s ease, background 0.15s ease;
+      }
+      .big-btn:hover { background: var(--green-dark); }
+      .big-btn:active { transform: scale(0.98); }
+      .ghost-btn {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-size: 14px; font-weight: 700;
+        padding: 10px;
+        margin-top: 4px;
+      }
+      .best-line { margin: 12px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+      .best-line b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+      /* receipt */
+      .grade { font-size: 15px; font-weight: 800; color: var(--green-dark); margin: 0 0 2px; }
+      .final-score { font-size: 46px; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .final-score small { font-size: 17px; font-weight: 800; color: var(--muted); }
+      .new-best {
+        display: none;
+        background: var(--yellow); color: #4a3400;
+        font-size: 12px; font-weight: 800;
+        border-radius: 999px; padding: 3px 11px;
+        margin: 6px auto 0; width: fit-content;
+        transform: rotate(-2deg);
+      }
+      .new-best.on { display: block; }
+      .receipt {
+        margin: 18px 0 16px;
+        border-top: 2px dashed var(--line);
+        border-bottom: 2px dashed var(--line);
+        padding: 12px 2px;
+        font-size: 14px;
+      }
+      .receipt .row { display: flex; justify-content: space-between; padding: 4.5px 0; font-weight: 600; color: var(--muted); }
+      .receipt .row b { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+      .receipt .row b.save { color: var(--green-dark); }
+      .receipt .row b.spend { color: var(--red); }
+      .reco {
+        background: rgba(20,184,106,0.13);
+        border: 1.5px solid rgba(20,184,106,0.45);
+        border-radius: 16px;
+        padding: 13px 15px;
+        margin: 0 0 16px;
+        text-align: left;
+      }
+      .reco[hidden] { display: none; }
+      .reco .reco-main { font-size: 18px; font-weight: 900; letter-spacing: -0.01em; }
+      .reco .reco-sub { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+      .store-link { color: var(--green-dark); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
+      .plist-head { display: flex; align-items: baseline; gap: 7px; text-align: left; margin: 14px 0 6px; }
+      .plist-head h2 { margin: 0; font-size: 15.5px; font-weight: 900; }
+      .plist-head .cnt { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+      .plist { text-align: left; }
+      .prow {
+        display: flex; align-items: center; gap: 9px;
+        padding: 7px 2px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13.5px;
+      }
+      .prow:last-child { border-bottom: none; }
+      .prow .emo { flex: none; width: 30px; height: 30px; display: grid; place-items: center; background: var(--bg); border-radius: 9px; font-size: 17px; }
+      .prow .pinfo { flex: 1; min-width: 0; }
+      .prow .pname { font-weight: 800; line-height: 1.3; }
+      .prow .pname .x { color: var(--green-dark); }
+      .prow .pmeta { font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.45; }
+      .prow .pmeta .store-link { font-weight: 800; }
+      .prow.missed { opacity: 0.75; }
+      .plist-empty { text-align: left; font-size: 13px; font-weight: 600; color: var(--muted); padding: 4px 2px 8px; }
+      .src-note { font-size: 11.5px; font-weight: 600; color: var(--muted); margin: 12px 0 14px; line-height: 1.5; }
+
+      .countdown {
+        position: absolute; inset: 0; z-index: 4;
+        display: grid; place-items: center;
+        pointer-events: none;
+        font-size: 110px; font-weight: 900; color: #fff;
+        text-shadow: 0 6px 0 rgba(13,148,85,0.55), 0 14px 34px rgba(0,0,0,0.35);
+      }
+      .countdown[hidden] { display: none; }
+      .countdown.pop { animation: pop 0.42s ease; }
+      @keyframes pop { 0% { transform: scale(1.7); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+
+      @media (max-width: 560px) {
+        .wrap { padding: 10px 10px 14px; }
+        .stage { height: clamp(440px, 64dvh, 600px); border-radius: 18px; }
+        .hud-value, .time-num { font-size: 20px; }
+        .hud-box { padding: 7px 11px; min-height: 52px; border-radius: 14px; }
+        .time-pill { min-width: 96px; min-height: 52px; padding: 7px 10px; border-radius: 14px; }
+        .time-bar { width: 70px; }
+        .card { padding: 22px 18px 18px; }
+        .card h1 { font-size: 26px; }
+        .start-head h1 { font-size: 24px; }
+        .start-head .sub { font-size: 13.5px; }
+        .duo-scene { width: 152px; }
+        .final-score { font-size: 40px; }
+        .hint .keys { display: none; }
+        .diff button small { font-size: 10.5px; }
+        .golden-badge { font-size: 10px; padding: 2px 6px; margin-left: 5px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .time-num.low, .countdown.pop, .duo-scene { animation: none; }
+        .big-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="hud" aria-live="off">
+        <div class="hud-box">
+          <span class="hud-label">점수</span>
+          <span class="hud-value"><span id="scoreVal">0</span><span class="golden-badge" id="goldenBadge">황금 ×2</span></span>
+        </div>
+        <div class="hud-mid">
+          <div class="time-pill">
+            <span class="time-num" id="timeVal">45</span>
+            <div class="time-bar"><div id="timeBar"></div></div>
+          </div>
+          <button class="icon-btn" id="pauseBtn" type="button" aria-label="일시정지" disabled>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+          </button>
+          <button class="icon-btn" id="soundBtn" type="button" aria-label="소리 끄기" aria-pressed="true">
+            <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 5.8a9 9 0 0 1 0 12.4"/></svg>
+            <svg id="soundOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+          </button>
+        </div>
+        <div class="hud-box right">
+          <span class="hud-label">콤보</span>
+          <span class="hud-value"><span id="comboVal">0</span><span class="unit">연속</span><span class="combo-mult" id="multBadge">×2</span></span>
+        </div>
+      </div>
+
+      <div class="stage" id="stage" tabindex="0" role="application" aria-label="오늘의 특가 줍줍 게임 화면. 마우스나 손가락을 움직여 장바구니를 좌우로 옮기세요.">
+        <canvas id="game"></canvas>
+        <div class="countdown" id="countdown" hidden>3</div>
+
+        <div class="overlay" id="startOverlay">
+          <div class="card">
+            <div class="start-head">
+              <div class="titles">
+                <h1>장바구니 <span class="accent">담기</span></h1>
+                <p class="sub">마요는 카트 끌기,<br />가요는 목록 체크!<br />세일 상품을 담아요.</p>
+              </div>
+              <svg class="duo-scene" viewBox="0 0 360 190" aria-hidden="true">
+                <line x1="18" y1="174" x2="342" y2="174" stroke="rgba(13,148,85,0.3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12" />
+                <!-- 가요: 카트 안에 탄 장바구니 가방 -->
+                <path d="M112 80 Q150 16 188 80" fill="none" stroke="#0d9455" stroke-width="7" stroke-linecap="round" />
+                <path d="M108 82 L192 82 L186 130 L114 130 Z" fill="#fff6df" stroke="#e0c892" stroke-width="3" stroke-linejoin="round" />
+                <g>
+                  <polygon points="104,58 127,58 124,82 98,82" fill="#ffc531" />
+                  <polygon points="127,58 150,58 150,82 124,82" fill="#e5484d" />
+                  <polygon points="150,58 173,58 176,82 150,82" fill="#f28bb4" />
+                  <polygon points="173,58 196,58 202,82 176,82" fill="#14b86a" />
+                  <path d="M98 82 a13 13 0 0 0 26 0 Z" fill="#ffc531" />
+                  <path d="M124 82 a13 13 0 0 0 26 0 Z" fill="#e5484d" />
+                  <path d="M150 82 a13 13 0 0 0 26 0 Z" fill="#f28bb4" />
+                  <path d="M176 82 a13 13 0 0 0 26 0 Z" fill="#14b86a" />
+                </g>
+                <circle cx="133" cy="103" r="4" fill="#17301f" />
+                <circle cx="167" cy="103" r="4" fill="#17301f" />
+                <circle cx="121" cy="111" r="6" fill="rgba(255,150,150,0.7)" />
+                <circle cx="179" cy="111" r="6" fill="rgba(255,150,150,0.7)" />
+                <path d="M142 110 Q150 118 158 110" fill="none" stroke="#17301f" stroke-width="3.5" stroke-linecap="round" />
+                <!-- 카트 -->
+                <path d="M82 118 L218 118 L202 160 L98 160 Z" fill="#14b86a" />
+                <g stroke="rgba(255,255,255,0.4)" stroke-width="5" stroke-linecap="round">
+                  <line x1="112" y1="124" x2="118" y2="154" />
+                  <line x1="150" y1="124" x2="150" y2="154" />
+                  <line x1="188" y1="124" x2="182" y2="154" />
+                </g>
+                <rect x="74" y="108" width="152" height="18" rx="9" fill="#ffc531" />
+                <!-- 가요의 체크 목록 -->
+                <g transform="rotate(-6 172 140)">
+                  <rect x="152" y="116" width="40" height="48" rx="5" fill="#fffdf6" stroke="#d9c9a3" stroke-width="3" />
+                  <rect x="164" y="110" width="16" height="10" rx="3" fill="#b07a45" />
+                  <g stroke="#c9d4cb" stroke-width="3.5" stroke-linecap="round">
+                    <line x1="168" y1="130" x2="186" y2="130" />
+                    <line x1="168" y1="142" x2="186" y2="142" />
+                    <line x1="168" y1="154" x2="182" y2="154" />
+                  </g>
+                  <g fill="none" stroke="#0d9455" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M157 129 l3.5 3.5 l6 -7" />
+                    <path d="M157 141 l3.5 3.5 l6 -7" />
+                  </g>
+                </g>
+                <g transform="rotate(38 200 140)">
+                  <rect x="196" y="122" width="8" height="30" rx="2" fill="#ffc531" />
+                  <polygon points="196,152 204,152 200,161" fill="#f2c078" />
+                </g>
+                <circle cx="112" cy="168" r="12" fill="#2b3a30" />
+                <circle cx="188" cy="168" r="12" fill="#2b3a30" />
+                <circle cx="112" cy="168" r="4.5" fill="#d9e8dd" />
+                <circle cx="188" cy="168" r="4.5" fill="#d9e8dd" />
+                <!-- 마요가 끄는 줄 -->
+                <path d="M226 116 Q248 126 264 110" fill="none" stroke="#8a6d3b" stroke-width="4" stroke-linecap="round" />
+                <!-- 마요: 벽돌빛 빨간 캡의 마요네즈 -->
+                <ellipse cx="282" cy="170" rx="13" ry="6" fill="#c23b31" />
+                <ellipse cx="312" cy="170" rx="13" ry="6" fill="#c23b31" />
+                <path d="M292 128 L264 110" stroke="#f2c078" stroke-width="9" stroke-linecap="round" />
+                <path d="M316 126 L336 100" stroke="#f2c078" stroke-width="9" stroke-linecap="round" />
+                <path d="M268 160 C264 128 270 100 282 84 L314 84 C326 100 332 128 328 160 C327 168 318 170 298 170 C278 170 269 168 268 160 Z" fill="#fffdf4" stroke="#e2d2ac" stroke-width="3" />
+                <rect x="280" y="52" width="36" height="34" rx="7" fill="#c23b31" />
+                <rect x="290" y="42" width="16" height="12" rx="4" fill="#a93228" />
+                <g stroke="rgba(0,0,0,0.16)" stroke-width="3">
+                  <line x1="290" y1="57" x2="290" y2="81" />
+                  <line x1="298" y1="57" x2="298" y2="81" />
+                  <line x1="306" y1="57" x2="306" y2="81" />
+                </g>
+                <circle cx="289" cy="116" r="4" fill="#17301f" />
+                <circle cx="309" cy="116" r="4" fill="#17301f" />
+                <circle cx="278" cy="126" r="6.5" fill="rgba(255,150,150,0.7)" />
+                <circle cx="320" cy="126" r="6.5" fill="rgba(255,150,150,0.7)" />
+                <ellipse cx="299" cy="128" rx="6" ry="7.5" fill="#17301f" />
+                <path d="M52 44 l3.5 8 8 3.5 -8 3.5 -3.5 8 -3.5 -8 -8 -3.5 8 -3.5 Z" fill="#ffc531" />
+                <path d="M238 30 l2.8 6.4 6.4 2.8 -6.4 2.8 -2.8 6.4 -2.8 -6.4 -6.4 -2.8 6.4 -2.8 Z" fill="#f28bb4" />
+              </svg>
+            </div>
+            <div class="rules">
+              <div class="rule"><span class="tag sale">신상</span><span>실제 신상·델리 상품은 <b>담기</b></span><span class="pts plus">+점수</span></div>
+              <div class="rule"><span class="tag pricey">비싸요</span><span>비싼 상품은 <b>피하기</b></span><span class="pts minus">−300</span></div>
+              <div class="rule"><span class="tag coupon">황금쿠폰</span><span>잡으면 8초간 <b>점수 두 배</b></span><span class="pts plus">×2</span></div>
+              <div class="rule"><span class="tag time">시간</span><span>시계는 <b>시간 늘리기</b></span><span class="pts plus">+3초</span></div>
+            </div>
+            <div class="diff" role="group" aria-label="난이도 선택">
+              <button type="button" data-diff="easy" aria-pressed="false">쉬움<small>60초 · 느긋하게</small></button>
+              <button type="button" data-diff="normal" aria-pressed="true">보통<small>45초 · 기본</small></button>
+              <button type="button" data-diff="hard" aria-pressed="false">어려움<small>40초 · 점수 1.5배</small></button>
+            </div>
+            <p class="src-note" style="margin:0 0 12px">판매처가 특정되는 화제의 신상 6종과 마트 델리 7종이 섞여 떨어져요.<br />끝나면 담은 상품으로 <b>어디 가면 되는지</b> 정리해드려요.</p>
+            <button class="big-btn" id="startBtn" type="button">장보기 시작</button>
+            <p class="best-line" id="bestLine" hidden>이번 접속 최고 점수 <b id="bestVal">0</b>점</p>
+          </div>
+        </div>
+
+        <div class="overlay" id="pauseOverlay" hidden>
+          <div class="card">
+            <h1>잠깐 쉬는 중</h1>
+            <p class="sub">장바구니는 그대로 기다리고 있어요.</p>
+            <button class="big-btn" id="resumeBtn" type="button">계속 담기</button>
+            <button class="ghost-btn" id="quitBtn" type="button">처음부터 다시</button>
+          </div>
+        </div>
+
+        <div class="overlay" id="overOverlay" hidden>
+          <div class="card">
+            <p class="grade" id="gradeVal">장보기 고수</p>
+            <div class="final-score"><span id="finalScore">0</span><small>점</small></div>
+            <div class="new-best" id="newBest">최고 점수 갱신!</div>
+            <div class="receipt">
+              <div class="row"><span>담은 상품</span><b id="rCaught">0개</b></div>
+              <div class="row"><span>장바구니 합계</span><b class="save" id="rSaved">0원</b></div>
+              <div class="row"><span>최고 콤보</span><b id="rCombo">0연속</b></div>
+              <div class="row"><span>비싼 상품 지출</span><b class="spend" id="rSpent">0원</b></div>
+              <div class="row"><span>보너스</span><b id="rBonus">없음</b></div>
+            </div>
+            <div class="reco" id="recoBox" hidden>
+              <div class="reco-main" id="recoMain"></div>
+              <div class="reco-sub" id="recoSub"></div>
+            </div>
+            <div class="plist-head"><h2>담은 상품</h2><span class="cnt" id="caughtCnt"></span></div>
+            <div class="plist" id="caughtList"></div>
+            <div class="plist-head"><h2>놓친 상품</h2><span class="cnt" id="missedCnt"></span></div>
+            <div class="plist" id="missedList"></div>
+            <p class="src-note">신상은 2026-12-22 편의점 신상부 기준 · 가격과 판매처는 매장마다 다를 수 있어요.<br />마트·편의점 이름을 누르면 마트가요 웹에서 해당 점포를 볼 수 있어요.</p>
+            <button class="big-btn" id="againBtn" type="button">한 번 더 장보기</button>
+            <button class="ghost-btn" id="changeDiffBtn" type="button">난이도 바꾸기</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="hint">마우스 · 손가락을 움직여 장바구니를 옮기세요<span class="keys"> · <kbd>←</kbd> <kbd>→</kbd> 키도 돼요</span></p>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var stage = document.getElementById("stage");
+        var canvas = document.getElementById("game");
+        var ctx = canvas.getContext("2d");
+        var scoreVal = document.getElementById("scoreVal");
+        var timeVal = document.getElementById("timeVal");
+        var timeBar = document.getElementById("timeBar");
+        var comboVal = document.getElementById("comboVal");
+        var multBadge = document.getElementById("multBadge");
+        var goldenBadge = document.getElementById("goldenBadge");
+        var pauseBtn = document.getElementById("pauseBtn");
+        var soundBtn = document.getElementById("soundBtn");
+        var startOverlay = document.getElementById("startOverlay");
+        var pauseOverlay = document.getElementById("pauseOverlay");
+        var overOverlay = document.getElementById("overOverlay");
+        var countdownEl = document.getElementById("countdown");
+        var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        var DIFFS = {
+          easy:   { time: 60, speed: 0.82, spawn: 1.15, bad: 0.16, scoreMul: 1 },
+          normal: { time: 45, speed: 1.0,  spawn: 1.0,  bad: 0.22, scoreMul: 1 },
+          hard:   { time: 40, speed: 1.28, spawn: 0.82, bad: 0.30, scoreMul: 1.5 }
+        };
+        var diffKey = "normal";
+
+        // 실제 상품 (2026-12-22 편의점 신상부 기준, 확인된 판매처·가격)
+        var PRODUCTS = [
+          { name: "피스타치오 머랭롤", emoji: "🧁", price: 4900, priceLabel: "4,900원", stores: ["CU"], cat: "디저트" },
+          { name: "콘칲 김장김치맛", emoji: "🌽", price: 1700, priceLabel: "1,700원", stores: ["CU", "GS25", "세븐일레븐", "이마트24"], cat: "과자" },
+          { name: "불오징어집", emoji: "🦑", price: 2250, priceLabel: "2,250원", stores: ["이마트"], cat: "과자" },
+          { name: "잉어왔수다", emoji: "🐠", price: 2500, priceLabel: "2,500원", stores: ["이마트24"], cat: "과자" },
+          { name: "성수310 붕어빵", emoji: "🐟", price: 4900, priceLabel: "4,900원", stores: ["이마트24"], cat: "델리" },
+          { name: "복심이 딸기샌드위치", emoji: "🥪", price: 3900, priceLabel: "3,900원", stores: ["GS25"], cat: "델리" },
+          // 화제의 마트 델리
+          { name: "두 마리 오븐구이 치킨", emoji: "🍗", price: 9980, priceLabel: "9,980원", stores: ["이마트"], cat: "마트델리" },
+          { name: "패밀리 초밥 30입", emoji: "🍣", price: 19980, priceLabel: "19,980원", stores: ["이마트"], cat: "마트델리" },
+          { name: "큰 치킨", emoji: "🐔", price: 8994, priceLabel: "8,994원", stores: ["롯데마트"], cat: "마트델리" },
+          { name: "골라먹는 스시가게", emoji: "🍣", price: 5490, priceLabel: "3,990~6,990원", stores: ["롯데마트"], cat: "마트델리" },
+          { name: "뚱띠 방어회", emoji: "🐟", price: 36960, priceLabel: "36,960원", stores: ["롯데마트"], cat: "마트델리" },
+          { name: "당당치킨", emoji: "🍗", price: 0, scorePrice: 7000, priceLabel: "가격 점포별 상이", stores: ["홈플러스"], cat: "마트델리" },
+          { name: "로티세리 치킨", emoji: "🍗", price: 0, scorePrice: 8000, priceLabel: "가격 점포별 상이", stores: ["코스트코"], cat: "마트델리" }
+        ];
+        var GENERIC_STORES = { "편의점": true, "대형마트": true };
+        var CAT_COLORS = { "디저트": "#e56b9f", "델리": "#ef8354", "과자": "#14b86a", "마트델리": "#e8590c" };
+        var MARTGAYO_WEB = "https://skystudio7.github.io/martgayo-web/";
+        var BRAND_SLUGS = { "CU": "cu", "GS25": "gs25", "이마트24": "emart24", "세븐일레븐": "7eleven", "이마트": "emart", "롯데마트": "lottemart", "홈플러스": "homeplus", "코스트코": "costco" };
+        var BAD = [
+          ["와인", "🍷", 89000], ["샴페인", "🍾", 120000], ["랍스터", "🦞", 98000],
+          ["대게", "🦀", 85000], ["멜론 선물세트", "🍈", 59000], ["꿀 선물세트", "🍯", 72000],
+          ["위스키", "🥃", 145000], ["캐비어", "🫙", 99000]
+        ];
+
+        var W = 0, H = 0, DPR = 1;
+        var bgCanvas = document.createElement("canvas");
+
+        var state = "idle"; // idle | countdown | playing | paused | over
+        var items = [], floaters = [], particles = [];
+        var score = 0, combo = 0, bestCombo = 0, caught = 0, saved = 0, spent = 0, badCaught = 0;
+        var goldenLeft = 0, couponsCaught = 0, timeCaught = 0;
+        var GOLDEN_SECONDS = 8;
+        var caughtMap = {}, missedMap = {}, missedCount = 0, lastProductIdx = -1, hasRangePrice = false, hasUnknownPrice = false;
+        var timeLeft = DIFFS.normal.time, totalTime = DIFFS.normal.time, elapsed = 0;
+        var spawnTimer = 0, shake = 0, flashRed = 0;
+        var bestScore = 0;
+        var basket = { x: 0, targetX: 0, vx: 0, squash: 0, wheel: 0, tilt: 0, pullDir: 1, pullTarget: 1, runPhase: 0 };
+        var reaction = { type: "", who: "gayo", text: "", start: 0, dur: 0 };
+        var lastIdleBubble = 0, idleFlip = false;
+        function setReaction(type, who, text, dur) {
+          reaction = { type: type, who: who, text: text, start: performance.now(), dur: dur || 900 };
+        }
+        var keys = { left: false, right: false };
+        var lastTs = 0, rafId = null;
+        var hudCache = { score: -1, time: -1, combo: -1, golden: -1 };
+
+        function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+        function rand(a, b) { return a + Math.random() * (b - a); }
+        function fmt(n) { return n.toLocaleString("ko-KR"); }
+        function basketW() { return clamp(W * 0.17, 86, 132); }
+        function basketMargin() { return basketW() / 2 + 42; } // 마요가 카트 옆에 설 자리
+        function basketTop() { return H - 118; }
+        function itemSize() { return clamp(W * 0.058, 36, 54); }
+
+        /* ---------- background ---------- */
+        function buildBackground() {
+          bgCanvas.width = Math.max(1, Math.round(W * DPR));
+          bgCanvas.height = Math.max(1, Math.round(H * DPR));
+          var b = bgCanvas.getContext("2d");
+          b.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+          var wall = b.createLinearGradient(0, 0, 0, H);
+          wall.addColorStop(0, "#fffaf0");
+          wall.addColorStop(0.72, "#fdf0d2");
+          wall.addColorStop(1, "#f7e3b8");
+          b.fillStyle = wall;
+          b.fillRect(0, 0, W, H);
+
+          // shelves with products (seeded so it never flickers)
+          var seed = 1234567;
+          function srand() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+          var palette = ["#f6c453", "#ef8354", "#7fb069", "#5aa9e6", "#e56b9f", "#9b7ede", "#f2e6c9", "#e5484d"];
+          var shelfYs = [0.24, 0.44, 0.64];
+          for (var s = 0; s < shelfYs.length; s++) {
+            var sy = H * shelfYs[s];
+            var x = 14;
+            while (x < W - 30) {
+              var pw = 20 + srand() * 26;
+              var ph = 34 + srand() * 30;
+              b.globalAlpha = 0.34;
+              b.fillStyle = palette[Math.floor(srand() * palette.length)];
+              roundRect(b, x, sy - ph, pw, ph, 4);
+              b.fill();
+              b.globalAlpha = 0.22;
+              b.fillStyle = "#ffffff";
+              b.fillRect(x + 3, sy - ph + 6, pw - 6, 7);
+              x += pw + 7 + srand() * 10;
+            }
+            b.globalAlpha = 1;
+            b.fillStyle = "rgba(13,148,85,0.35)";
+            b.fillRect(0, sy, W, 7);
+            b.fillStyle = "rgba(13,148,85,0.16)";
+            b.fillRect(0, sy + 7, W, 12);
+          }
+
+          // floor
+          var floorY = H - 78;
+          var floor = b.createLinearGradient(0, floorY, 0, H);
+          floor.addColorStop(0, "#f3dfae");
+          floor.addColorStop(1, "#eccd8a");
+          b.fillStyle = floor;
+          b.fillRect(0, floorY, W, H - floorY);
+          b.strokeStyle = "rgba(13,148,85,0.22)";
+          b.lineWidth = 2;
+          b.beginPath();
+          b.moveTo(0, floorY); b.lineTo(W, floorY);
+          for (var i = -6; i <= 14; i++) {
+            b.moveTo(W / 2 + i * 34, floorY);
+            b.lineTo(W / 2 + i * 74, H);
+          }
+          b.moveTo(0, floorY + 30); b.lineTo(W, floorY + 30);
+          b.moveTo(0, floorY + 56); b.lineTo(W, floorY + 56);
+          b.stroke();
+
+          // awning
+          var stripeW = 46, awnH = 34;
+          for (var ax = -stripeW; ax < W + stripeW; ax += stripeW) {
+            var idx = Math.round(ax / stripeW);
+            b.fillStyle = idx % 2 === 0 ? "#14b86a" : "#fffdf6";
+            b.fillRect(ax, 0, stripeW, awnH);
+            b.beginPath();
+            b.arc(ax + stripeW / 2, awnH, stripeW / 2, 0, Math.PI);
+            b.fill();
+          }
+          b.fillStyle = "rgba(9,60,40,0.14)";
+          b.fillRect(0, awnH + stripeW / 2 - 4, W, 10);
+        }
+
+        function roundRect(c, x, y, w, h, r) {
+          r = Math.min(r, w / 2, h / 2);
+          c.beginPath();
+          c.moveTo(x + r, y);
+          c.arcTo(x + w, y, x + w, y + h, r);
+          c.arcTo(x + w, y + h, x, y + h, r);
+          c.arcTo(x, y + h, x, y, r);
+          c.arcTo(x, y, x + w, y, r);
+          c.closePath();
+        }
+
+        function resize() {
+          var rect = stage.getBoundingClientRect();
+          W = Math.max(280, rect.width);
+          H = Math.max(360, rect.height);
+          DPR = clamp(window.devicePixelRatio || 1, 1, 2);
+          canvas.width = Math.round(W * DPR);
+          canvas.height = Math.round(H * DPR);
+          if (!basket.x) { basket.x = W / 2; basket.targetX = W / 2; }
+          basket.x = clamp(basket.x, basketMargin(), W - basketMargin());
+          basket.targetX = clamp(basket.targetX, basketMargin(), W - basketMargin());
+          buildBackground();
+          draw();
+        }
+
+        /* ---------- sound ---------- */
+        var audioCtx = null, soundOn = true;
+        function ensureAudio() {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        }
+        function tone(freq, dur, type, vol, delay, slideTo) {
+          if (!soundOn || !audioCtx) return;
+          var t = audioCtx.currentTime + (delay || 0);
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+          gain.gain.setValueAtTime(vol || 0.12, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + dur + 0.02);
+        }
+        function sndCatch() {
+          var step = Math.min(combo, 16);
+          var base = 523 * Math.pow(2, step / 24);
+          tone(base, 0.12, "triangle", 0.16);
+          tone(base * 1.5, 0.16, "triangle", 0.14, 0.05);
+        }
+        function sndBad() { tone(220, 0.28, "sawtooth", 0.1, 0, 110); }
+        function sndCoupon() { [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, 0.16, "triangle", 0.15, i * 0.07); }); }
+        function sndTime() { tone(1047, 0.12, "sine", 0.15); tone(1319, 0.2, "sine", 0.15, 0.11); tone(1568, 0.24, "sine", 0.12, 0.22); }
+        function sndEnd() { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.24, "triangle", 0.15, i * 0.13); }); }
+        function sndTick() { tone(880, 0.07, "square", 0.05); }
+
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          soundBtn.setAttribute("aria-pressed", String(soundOn));
+          soundBtn.setAttribute("aria-label", soundOn ? "소리 끄기" : "소리 켜기");
+          document.getElementById("soundOnIcon").style.display = soundOn ? "" : "none";
+          document.getElementById("soundOffIcon").style.display = soundOn ? "none" : "";
+          if (soundOn) { ensureAudio(); tone(784, 0.1, "triangle", 0.12); }
+        });
+
+        /* ---------- game flow ---------- */
+        function resetGame() {
+          var d = DIFFS[diffKey];
+          items = []; floaters = []; particles = [];
+          score = 0; combo = 0; bestCombo = 0; caught = 0;
+          saved = 0; spent = 0; badCaught = 0;
+          goldenLeft = 0; couponsCaught = 0; timeCaught = 0;
+          caughtMap = {}; missedMap = {}; missedCount = 0; lastProductIdx = -1; hasRangePrice = false; hasUnknownPrice = false;
+          totalTime = d.time; timeLeft = d.time; elapsed = 0;
+          spawnTimer = 0.35; shake = 0; flashRed = 0;
+          basket.x = W / 2; basket.targetX = W / 2; basket.vx = 0; basket.squash = 0;
+          basket.pullDir = 1; basket.pullTarget = 1; basket.runPhase = 0;
+          reaction = { type: "", who: "gayo", text: "", start: 0, dur: 0 };
+          lastIdleBubble = 0; idleFlip = false;
+          hudCache = { score: -1, time: -1, combo: -1, golden: -1 };
+          updateHud(true);
+        }
+
+        function startGame() {
+          ensureAudio();
+          resetGame();
+          startOverlay.hidden = true;
+          overOverlay.hidden = true;
+          pauseOverlay.hidden = true;
+          pauseBtn.disabled = true;
+          state = "countdown";
+          stage.focus({ preventScroll: true });
+          var n = 3;
+          countdownEl.hidden = false;
+          function step() {
+            if (state !== "countdown") { countdownEl.hidden = true; return; }
+            if (n > 0) {
+              countdownEl.textContent = n;
+              countdownEl.classList.remove("pop");
+              void countdownEl.offsetWidth;
+              countdownEl.classList.add("pop");
+              tone(440, 0.1, "triangle", 0.12);
+              n--;
+              setTimeout(step, 480);
+            } else {
+              countdownEl.textContent = "담아!";
+              countdownEl.classList.remove("pop");
+              void countdownEl.offsetWidth;
+              countdownEl.classList.add("pop");
+              tone(880, 0.18, "triangle", 0.16);
+              state = "playing";
+              pauseBtn.disabled = false;
+              setTimeout(function () { countdownEl.hidden = true; }, 420);
+            }
+          }
+          step();
+          startLoop();
+        }
+
+        function recordProduct(map, product) {
+          if (!product) return;
+          if (!map[product.name]) map[product.name] = { product: product, count: 0 };
+          map[product.name].count++;
+        }
+        function storeLinkHtml(store) {
+          if (GENERIC_STORES[store]) return store;
+          return '<a class="store-link" href="' + MARTGAYO_WEB + '?brand=' + (BRAND_SLUGS[store] || encodeURIComponent(store)) +
+            '" target="_blank" rel="noopener noreferrer">' + store + "</a>";
+        }
+        function renderProductList(el, map, missed) {
+          var rows = Object.keys(map).map(function (k) { return map[k]; });
+          rows.sort(function (a, b) { return b.count - a.count; });
+          if (!rows.length) {
+            el.innerHTML = '<div class="plist-empty">' + (missed ? "놓친 상품이 없어요. 완벽해요!" : "담은 상품이 없어요. 다음 판엔 꼭 담아요!") + "</div>";
+            return;
+          }
+          el.innerHTML = rows.map(function (r) {
+            var pr = r.product;
+            return '<div class="prow' + (missed ? " missed" : "") + '">' +
+              '<span class="emo" aria-hidden="true">' + pr.emoji + "</span>" +
+              '<span class="pinfo"><span class="pname">' + pr.name +
+              (r.count > 1 ? ' <span class="x">×' + r.count + "</span>" : "") + "</span>" +
+              '<br /><span class="pmeta">' + pr.priceLabel + " · " +
+              pr.stores.map(storeLinkHtml).join(" · ") + "</span></span></div>";
+          }).join("");
+        }
+        // 담은(또는 놓친) 상품을 가장 많이 살 수 있는 특정 점포 브랜드를 고른다
+        function bestStore(map) {
+          var kinds = Object.keys(map).length;
+          if (!kinds) return null;
+          var cover = {};
+          Object.keys(map).forEach(function (k) {
+            var r = map[k];
+            r.product.stores.forEach(function (store) {
+              if (GENERIC_STORES[store]) return;
+              if (!cover[store]) cover[store] = { store: store, kinds: 0, count: 0, score: 0 };
+              cover[store].kinds++;
+              cover[store].count += r.count;
+              cover[store].score += r.product.cat === "마트델리" ? 2 : 1;
+            });
+          });
+          var best = null;
+          Object.keys(cover).forEach(function (store) {
+            var c = cover[store];
+            if (!best || c.score > best.score || (c.score === best.score && c.count > best.count)) best = c;
+          });
+          if (best) best.totalKinds = kinds;
+          return best;
+        }
+        function renderReceiptLists() {
+          renderProductList(document.getElementById("caughtList"), caughtMap, false);
+          renderProductList(document.getElementById("missedList"), missedMap, true);
+          document.getElementById("caughtCnt").textContent = caught ? caught + "개 · " + Object.keys(caughtMap).length + "종" : "";
+          document.getElementById("missedCnt").textContent = missedCount ? missedCount + "개 · " + Object.keys(missedMap).length + "종" : "";
+          var recoBox = document.getElementById("recoBox");
+          var recoMain = document.getElementById("recoMain");
+          var recoSub = document.getElementById("recoSub");
+          var best = bestStore(caughtMap);
+          var missedBest = bestStore(missedMap);
+          if (best) {
+            recoBox.hidden = false;
+            recoMain.innerHTML = "오늘은 " + storeLinkHtml(best.store) + " 가면 돼요";
+            var sub = best.kinds === best.totalKinds
+              ? "담은 상품 " + best.totalKinds + "종을 전부 " + best.store + "에서 살 수 있어요."
+              : "담은 상품 " + best.totalKinds + "종 중 " + best.kinds + "종을 " + best.store + "에서 살 수 있어요.";
+            if (missedBest && missedBest.store !== best.store) {
+              sub += "<br />놓친 상품은 " + storeLinkHtml(missedBest.store) + "에서 챙기세요.";
+            }
+            recoSub.innerHTML = sub;
+          } else if (missedBest) {
+            recoBox.hidden = false;
+            recoMain.innerHTML = "놓친 상품은 " + storeLinkHtml(missedBest.store) + "에 있어요";
+            recoSub.innerHTML = "다음엔 " + missedBest.store + "부터 들러보세요.";
+          } else {
+            recoBox.hidden = true;
+          }
+        }
+
+        function endGame() {
+          state = "over";
+          pauseBtn.disabled = true;
+          sndEnd();
+          var isBest = score > bestScore;
+          if (isBest) bestScore = score;
+          var grade, gradeNote;
+          if (score >= 7000) { grade = "👑 알뜰왕"; }
+          else if (score >= 4500) { grade = "🛒 장보기 고수"; }
+          else if (score >= 2600) { grade = "🧺 동네 장보기러"; }
+          else if (score >= 1200) { grade = "🥄 시식 코너 단골"; }
+          else { grade = "🌱 장보기 새싹"; }
+          document.getElementById("gradeVal").textContent = grade;
+          document.getElementById("finalScore").textContent = fmt(score);
+          document.getElementById("newBest").classList.toggle("on", isBest && score > 0);
+          document.getElementById("rCaught").textContent = caught + "개";
+          document.getElementById("rSaved").textContent = (hasRangePrice || hasUnknownPrice ? "약 " : "") + fmt(saved) + "원" + (hasUnknownPrice ? " + 점포별 상이" : "");
+          renderReceiptLists();
+          document.getElementById("rCombo").textContent = bestCombo + "연속";
+          document.getElementById("rSpent").textContent = badCaught ? fmt(spent) + "원 (" + badCaught + "개)" : "0원";
+          var bonusParts = [];
+          if (couponsCaught) bonusParts.push("황금쿠폰 " + couponsCaught + "개");
+          if (timeCaught) bonusParts.push("시간 +" + timeCaught * 3 + "초");
+          document.getElementById("rBonus").textContent = bonusParts.length ? bonusParts.join(" · ") : "없음";
+          var bestLine = document.getElementById("bestLine");
+          bestLine.hidden = bestScore <= 0;
+          document.getElementById("bestVal").textContent = fmt(bestScore);
+          // let the last particles settle briefly before the receipt
+          setTimeout(function () { if (state === "over") overOverlay.hidden = false; }, 650);
+        }
+
+        function pauseGame() {
+          if (state !== "playing") return;
+          state = "paused";
+          pauseOverlay.hidden = false;
+        }
+        function resumeGame() {
+          if (state !== "paused") return;
+          ensureAudio();
+          pauseOverlay.hidden = true;
+          state = "playing";
+          stage.focus({ preventScroll: true });
+          startLoop();
+        }
+
+        document.getElementById("startBtn").addEventListener("click", startGame);
+        document.getElementById("againBtn").addEventListener("click", startGame);
+        document.getElementById("resumeBtn").addEventListener("click", resumeGame);
+        pauseBtn.addEventListener("click", pauseGame);
+        document.getElementById("quitBtn").addEventListener("click", function () {
+          state = "idle";
+          pauseOverlay.hidden = true;
+          pauseBtn.disabled = true;
+          resetGame();
+          startOverlay.hidden = false;
+          draw();
+        });
+        document.getElementById("changeDiffBtn").addEventListener("click", function () {
+          state = "idle";
+          overOverlay.hidden = true;
+          resetGame();
+          startOverlay.hidden = false;
+          draw();
+        });
+
+        var diffBtns = document.querySelectorAll(".diff button");
+        diffBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            diffKey = btn.getAttribute("data-diff");
+            diffBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+            ensureAudio();
+            tone(660, 0.08, "triangle", 0.1);
+            resetGame();
+            draw();
+          });
+        });
+
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden && state === "playing") pauseGame();
+        });
+
+        /* ---------- input ---------- */
+        function pointerToX(e) {
+          var rect = canvas.getBoundingClientRect();
+          return clamp(e.clientX - rect.left, basketMargin(), W - basketMargin());
+        }
+        canvas.addEventListener("pointerdown", function (e) {
+          if (state === "playing" || state === "countdown") {
+            basket.targetX = pointerToX(e);
+            canvas.setPointerCapture(e.pointerId);
+          }
+        });
+        canvas.addEventListener("pointermove", function (e) {
+          if (state === "playing" || state === "countdown") basket.targetX = pointerToX(e);
+        });
+        window.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { keys.left = true; if (state === "playing") e.preventDefault(); }
+          if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { keys.right = true; if (state === "playing") e.preventDefault(); }
+          if ((e.key === "p" || e.key === "P" || e.key === "Escape")) {
+            if (state === "playing") pauseGame();
+            else if (state === "paused") resumeGame();
+          }
+          if (e.key === " " || e.key === "Enter") {
+            if (state === "idle" && document.activeElement === stage) { e.preventDefault(); startGame(); }
+          }
+        });
+        window.addEventListener("keyup", function (e) {
+          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+          if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+        });
+
+        /* ---------- spawning ---------- */
+        function spawnItem() {
+          var d = DIFFS[diffKey];
+          var ramp = clamp(elapsed / totalTime, 0, 1);
+          var roll = Math.random();
+          var type, data, product = null;
+          if (elapsed > 6 && roll < 0.025) {
+            type = "coupon"; data = ["황금쿠폰", "🎟️", 0];
+          } else if (elapsed > 6 && roll < 0.05) {
+            type = "time"; data = ["시간 보너스", "⏰", 0];
+          } else if (roll < (elapsed > 6 ? 0.05 : 0) + d.bad + ramp * 0.08) {
+            type = "bad"; data = BAD[Math.floor(Math.random() * BAD.length)];
+          } else {
+            type = "good";
+            var idx = Math.floor(Math.random() * PRODUCTS.length);
+            if (idx === lastProductIdx) idx = (idx + 1 + Math.floor(Math.random() * (PRODUCTS.length - 1))) % PRODUCTS.length;
+            lastProductIdx = idx;
+            product = PRODUCTS[idx];
+            data = [product.name, product.emoji, product.price];
+          }
+          var size = itemSize();
+          var margin = type === "good" ? clamp(W * 0.22, 82, 94) : 40;
+          items.push({
+            type: type,
+            name: data[0], emoji: data[1], price: data[2],
+            product: product,
+            x: rand(margin, W - margin),
+            y: -size,
+            vy: H * rand(0.30, 0.40) * d.speed * (1 + ramp * 0.55),
+            sway: rand(0, Math.PI * 2),
+            swayAmp: rand(6, 22),
+            rot: rand(-0.16, 0.16),
+            size: size * rand(0.92, 1.1)
+          });
+        }
+
+        function comboMultiplier() { return combo >= 10 ? 3 : combo >= 5 ? 2 : 1; }
+        function multiplier() { return comboMultiplier() * (goldenLeft > 0 ? 2 : 1); }
+
+        function addFloater(x, y, text, color, big) {
+          floaters.push({ x: x, y: y, text: text, color: color, life: 1, big: !!big });
+        }
+        function burst(x, y, colors, n) {
+          if (reducedMotion) n = Math.ceil(n / 3);
+          for (var i = 0; i < n; i++) {
+            var a = rand(0, Math.PI * 2), sp = rand(40, 190);
+            particles.push({
+              x: x, y: y,
+              vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 90,
+              r: rand(2.5, 5.5), life: 1,
+              color: colors[Math.floor(Math.random() * colors.length)]
+            });
+          }
+        }
+
+        function catchItem(it) {
+          var d = DIFFS[diffKey];
+          basket.squash = 1;
+          if (it.type === "good") {
+            combo++;
+            bestCombo = Math.max(bestCombo, combo);
+            caught++;
+            saved += it.price;
+            if (it.product && it.product.priceLabel.indexOf("~") >= 0) hasRangePrice = true;
+            if (it.product && it.product.price === 0) hasUnknownPrice = true;
+            recordProduct(caughtMap, it.product);
+            var pts = Math.round((120 + Math.min(it.product && it.product.scorePrice ? it.product.scorePrice : it.price, 12000) / 25) * multiplier() * d.scoreMul / 10) * 10;
+            score += pts;
+            addFloater(it.x, basketTop() - 14, "+" + pts, goldenLeft > 0 ? "#c47f00" : "#0d9455", multiplier() > 1);
+            if (combo > 0 && combo % 10 === 0) {
+              addFloater(basket.x, basketTop() - 58, combo + "연속!", "#e8a100", true);
+              setReaction("wow", "gayo", combo + "연속이에요!", 1300);
+            } else if (it.product && (it.product.cat === "델리" || it.product.cat === "마트델리")) {
+              setReaction("good", "gayo", it.product.cat === "마트델리" ? "마트 델리 체크!" : "델리 체크했어요!", 950);
+            } else if (combo % 3 === 0) {
+              setReaction("good", "gayo", "체크했어요!", 850);
+            } else {
+              setReaction("good", "mayo", "담았다!", 850);
+            }
+            burst(it.x, basketTop() + 6, ["#14b86a", "#ffc531", "#8fe3b8", "#ffffff"], 12);
+            sndCatch();
+          } else if (it.type === "coupon") {
+            couponsCaught++;
+            goldenLeft = GOLDEN_SECONDS;
+            addFloater(it.x, basketTop() - 14, "황금쿠폰! 점수 ×2", "#c47f00", true);
+            burst(it.x, basketTop() + 6, ["#ffc531", "#ffe08a", "#ffffff"], 22);
+            setReaction("wow", "mayo", "황금 쿠폰이다!", 1300);
+            sndCoupon();
+          } else if (it.type === "time") {
+            timeCaught++;
+            timeLeft = Math.min(totalTime + 6, timeLeft + 3);
+            addFloater(it.x, basketTop() - 14, "+3초", "#1c7ed6", true);
+            burst(it.x, basketTop() + 6, ["#4dabf7", "#a5d8ff", "#ffffff"], 18);
+            setReaction("wow", "gayo", "시간 벌었어요!", 1200);
+            sndTime();
+          } else {
+            combo = 0;
+            badCaught++;
+            spent += it.price;
+            score = Math.max(0, score - 300);
+            addFloater(it.x, basketTop() - 14, "−300 비싸요!", "#e5484d", true);
+            burst(it.x, basketTop() + 6, ["#e5484d", "#f2a3a5", "#ffffff"], 12);
+            if (!reducedMotion) shake = 9;
+            flashRed = 0.35;
+            setReaction("bad", "mayo", "으악, 비싸!", 1200);
+            sndBad();
+          }
+          updateHud();
+        }
+
+        /* ---------- update ---------- */
+        var lastWholeSec = -1;
+        function update(dt) {
+          // basket movement
+          var keySpeed = W * 1.5;
+          if (keys.left) basket.targetX -= keySpeed * dt;
+          if (keys.right) basket.targetX += keySpeed * dt;
+          basket.targetX = clamp(basket.targetX, basketMargin(), W - basketMargin());
+          var prevX = basket.x;
+          basket.x += (basket.targetX - basket.x) * Math.min(1, dt * 16);
+          basket.vx = dt > 0 ? (basket.x - prevX) / dt : 0;
+          basket.wheel += (basket.x - prevX) / 13;
+          basket.runPhase += Math.abs(basket.x - prevX) * 0.085;
+          if (basket.vx > 70) basket.pullTarget = 1;
+          else if (basket.vx < -70) basket.pullTarget = -1;
+          basket.pullDir += (basket.pullTarget - basket.pullDir) * Math.min(1, dt * 6.5);
+          basket.tilt += (clamp(basket.vx / 2600, -0.14, 0.14) - basket.tilt) * Math.min(1, dt * 10);
+          basket.squash = Math.max(0, basket.squash - dt * 5);
+
+          if (state !== "playing") return;
+
+          elapsed += dt;
+          if (elapsed - lastIdleBubble > 8 && performance.now() > reaction.start + reaction.dur) {
+            lastIdleBubble = elapsed;
+            idleFlip = !idleFlip;
+            if (idleFlip) setReaction("cheer", "mayo", "세일 세일!", 1500);
+            else setReaction("cheer", "gayo", "목록대로 담아요", 1500);
+          }
+          if (goldenLeft > 0) goldenLeft = Math.max(0, goldenLeft - dt);
+          timeLeft -= dt;
+          var whole = Math.ceil(timeLeft);
+          if (whole !== lastWholeSec) {
+            lastWholeSec = whole;
+            if (whole <= 5 && whole > 0) sndTick();
+          }
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            updateHud();
+            endGame();
+            return;
+          }
+
+          var d = DIFFS[diffKey];
+          var ramp = clamp(elapsed / totalTime, 0, 1);
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) {
+            spawnItem();
+            if (ramp > 0.55 && Math.random() < 0.35) spawnItem();
+            spawnTimer = rand(0.62, 0.95) * d.spawn * (1 - ramp * 0.38);
+          }
+
+          var bw = basketW(), top = basketTop();
+          for (var i = items.length - 1; i >= 0; i--) {
+            var it = items[i];
+            it.y += it.vy * dt;
+            it.sway += dt * 2.4;
+            var ix = it.x + Math.sin(it.sway) * it.swayAmp * 0.35;
+            it.drawX = ix;
+            if (it.y >= top - 6 && it.y <= top + 30 && Math.abs(ix - basket.x) <= bw / 2 + it.size * 0.18) {
+              items.splice(i, 1);
+              catchItem(it);
+            } else if (it.y > H + it.size) {
+              items.splice(i, 1);
+              if (it.type === "good") { missedCount++; recordProduct(missedMap, it.product); }
+              if (it.type === "good" && combo >= 3) {
+                addFloater(clamp(ix, 60, W - 60), H - 96, "놓쳤다…", "#7a8a7f", false);
+              }
+              if (it.type === "good") { combo = 0; updateHud(); }
+            }
+          }
+          updateHud();
+        }
+
+        function updateFx(dt) {
+          for (var i = floaters.length - 1; i >= 0; i--) {
+            floaters[i].y -= 46 * dt;
+            floaters[i].life -= dt * 0.95;
+            if (floaters[i].life <= 0) floaters.splice(i, 1);
+          }
+          for (var j = particles.length - 1; j >= 0; j--) {
+            var p = particles[j];
+            p.x += p.vx * dt; p.y += p.vy * dt;
+            p.vy += 520 * dt;
+            p.life -= dt * 1.5;
+            if (p.life <= 0) particles.splice(j, 1);
+          }
+          shake = Math.max(0, shake - dt * 34);
+          flashRed = Math.max(0, flashRed - dt * 1.4);
+        }
+
+        function updateHud(force) {
+          if (force || hudCache.score !== score) { scoreVal.textContent = fmt(score); hudCache.score = score; }
+          var t = Math.ceil(timeLeft);
+          if (force || hudCache.time !== t) {
+            timeVal.textContent = t;
+            timeVal.classList.toggle("low", t <= 5 && state === "playing");
+            hudCache.time = t;
+          }
+          timeBar.style.width = clamp(timeLeft / totalTime * 100, 0, 100) + "%";
+          timeBar.classList.toggle("low", t <= 5 && state === "playing");
+          if (force || hudCache.combo !== combo) {
+            comboVal.textContent = combo;
+            var m = comboMultiplier();
+            multBadge.textContent = "×" + m;
+            multBadge.classList.toggle("on", m > 1);
+            hudCache.combo = combo;
+          }
+          var g = Math.ceil(goldenLeft);
+          if (force || hudCache.golden !== g) {
+            goldenBadge.textContent = "황금 ×2 · " + g + "초";
+            goldenBadge.classList.toggle("on", goldenLeft > 0);
+            hudCache.golden = g;
+          }
+        }
+
+        /* ---------- drawing ---------- */
+        function drawProductCard(it, x) {
+          var pr = it.product;
+          var w = clamp(W * 0.4, 134, 158), h = 74;
+          ctx.save();
+          ctx.translate(x, it.y);
+          ctx.rotate(it.rot * 0.45 + Math.sin(it.sway) * 0.03);
+          ctx.shadowColor = "rgba(11,80,52,0.22)";
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 5;
+          var isDeli = pr.cat === "마트델리";
+          ctx.fillStyle = isDeli ? "#fff3e2" : "#fffdf6";
+          roundRect(ctx, -w / 2, -h / 2, w, h, 13);
+          ctx.fill();
+          ctx.shadowColor = "transparent";
+          ctx.strokeStyle = isDeli ? "rgba(232,89,12,0.65)" : "rgba(14,159,110,0.4)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          // emoji
+          ctx.fillStyle = isDeli ? "rgba(232,89,12,0.16)" : "rgba(20,184,106,0.12)";
+          ctx.beginPath(); ctx.arc(-w / 2 + 24, 0, 19, 0, Math.PI * 2); ctx.fill();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "27px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+          ctx.fillText(pr.emoji, -w / 2 + 24, 1);
+          // texts
+          var tx = -w / 2 + 48, maxW = w - 56;
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#17301f";
+          ctx.font = "800 12.5px 'Pretendard Variable',Pretendard,sans-serif";
+          var lines = [], cur = "";
+          pr.name.split(" ").forEach(function (word) {
+            var next = cur ? cur + " " + word : word;
+            if (cur && ctx.measureText(next).width > maxW) { lines.push(cur); cur = word; }
+            else cur = next;
+          });
+          if (cur) lines.push(cur);
+          if (lines.length > 2) lines = [lines[0], lines.slice(1).join(" ")];
+          lines.forEach(function (line, li) {
+            var t = line;
+            while (t.length > 2 && ctx.measureText(t).width > maxW) t = t.slice(0, -1);
+            if (t !== line) t = t.slice(0, -1) + "…";
+            ctx.fillText(t, tx, lines.length > 1 ? -25 + li * 15 : -18);
+          });
+          ctx.fillStyle = isDeli ? "#d9480f" : "#0d9455";
+          ctx.font = "900 13px 'Pretendard Variable',Pretendard,sans-serif";
+          ctx.fillText(pr.priceLabel, tx, 7);
+          var storeText = pr.stores.length > 2 ? pr.stores[0] + " 외 " + (pr.stores.length - 1) + "곳" : pr.stores.join("·");
+          ctx.fillStyle = "#5c6f62";
+          ctx.font = "700 10.5px 'Pretendard Variable',Pretendard,sans-serif";
+          while (storeText.length > 2 && ctx.measureText(storeText).width > maxW) storeText = storeText.slice(0, -1);
+          ctx.fillText(storeText, tx, 23);
+          // category chip
+          ctx.font = "800 10px 'Pretendard Variable',Pretendard,sans-serif";
+          var cw = ctx.measureText(pr.cat).width + 13;
+          ctx.save();
+          ctx.translate(w / 2 - cw / 2 - 4, -h / 2 - 2);
+          ctx.rotate(0.1);
+          ctx.fillStyle = CAT_COLORS[pr.cat] || "#14b86a";
+          roundRect(ctx, -cw / 2, -9, cw, 18, 6);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.fillText(pr.cat, 0, 0.5);
+          ctx.restore();
+          ctx.restore();
+        }
+
+        function drawItem(it) {
+          var x = it.drawX != null ? it.drawX : it.x;
+          if (it.type === "good" && it.product) { drawProductCard(it, x); return; }
+          ctx.save();
+          ctx.translate(x, it.y);
+          ctx.rotate(it.rot + Math.sin(it.sway) * 0.08);
+
+          // soft shadow blob behind (보너스 두 종은 배경색으로 구분)
+          var isBonus = it.type === "coupon" || it.type === "time";
+          if (isBonus && !reducedMotion) {
+            var pulse = 0.68 + Math.sin(performance.now() / 180) * 0.05;
+            ctx.strokeStyle = it.type === "coupon" ? "rgba(232,161,0,0.45)" : "rgba(28,126,214,0.45)";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, it.size * pulse, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.fillStyle = it.type === "coupon" ? "#ffe08a" : it.type === "time" ? "#d3e9fd" : "rgba(255,255,255,0.75)";
+          ctx.beginPath();
+          ctx.arc(0, 0, it.size * 0.62, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = it.type === "bad" ? "rgba(229,72,77,0.5)" : it.type === "coupon" ? "#e8a100" : it.type === "time" ? "#1c7ed6" : "rgba(14,159,110,0.35)";
+          ctx.lineWidth = isBonus ? 3.5 : 2.5;
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          if (it.emoji === "TOFU") {
+            var tw2 = it.size * 0.92, th2 = it.size * 0.72;
+            ctx.fillStyle = "#ffffff";
+            roundRect(ctx, -tw2 / 2, -th2 / 2, tw2, th2, 7);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(13,148,85,0.45)";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.fillStyle = "#17301f";
+            ctx.beginPath(); ctx.arc(-tw2 * 0.16, -2, 2.6, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(tw2 * 0.16, -2, 2.6, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#17301f";
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(0, 2, 5, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+            ctx.font = "800 10px 'Pretendard Variable',Pretendard,sans-serif";
+            ctx.fillStyle = "#0d9455";
+            ctx.fillText("두부", 0, th2 / 2 - 8);
+          } else {
+            ctx.font = it.size + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+            ctx.fillText(it.emoji, 0, 2);
+          }
+
+          // tag
+          var label, bg;
+          if (it.type === "good") { label = "신상"; bg = "#14b86a"; }
+          else if (it.type === "bad") { label = "비싸요 " + fmt(it.price) + "원"; bg = "#e5484d"; }
+          else if (it.type === "coupon") { label = "황금쿠폰 ×2"; bg = "#e8a100"; }
+          else { label = "+3초"; bg = "#1c7ed6"; }
+          ctx.font = "800 11px 'Pretendard Variable',Pretendard,sans-serif";
+          var tw = ctx.measureText(label).width + 14;
+          ctx.save();
+          ctx.translate(it.size * 0.34, -it.size * 0.52);
+          ctx.rotate(0.14);
+          ctx.fillStyle = bg;
+          roundRect(ctx, -tw / 2, -10, tw, 20, 6);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.9)";
+          ctx.beginPath(); ctx.arc(-tw / 2 + 7, 0, 2.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, 3, 0.5);
+          ctx.restore();
+
+          ctx.restore();
+        }
+
+        function reactProgress() {
+          if (!reaction.dur) return -1;
+          var p = (performance.now() - reaction.start) / reaction.dur;
+          return p >= 0 && p <= 1 ? p : -1;
+        }
+
+        // 가요: 카트 안에 탄 장바구니 가방. 차양 아래 얼굴까지만 보이고 몸통은 카트에 가려진다.
+        function drawGayo(s, top, p) {
+          var cx = basket.x;
+          var hop = (reaction.type === "wow" && p >= 0) ? -Math.abs(Math.sin(p * Math.PI)) * 9 * s : 0;
+          var gy = top + (reducedMotion ? 0 : Math.sin(performance.now() / 430) * 1.6 * s) + basket.squash * 4 + hop;
+          var bad = reaction.type === "bad" && p >= 0;
+          var wow = reaction.type === "wow" && p >= 0;
+
+          // 가방 손잡이
+          ctx.strokeStyle = "#0d9455";
+          ctx.lineWidth = 5.5 * s;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(cx - 33 * s, gy - 36 * s);
+          ctx.quadraticCurveTo(cx, gy - 98 * s, cx + 33 * s, gy - 36 * s);
+          ctx.stroke();
+
+          // 가방 몸통 (아래쪽은 카트가 덮는다)
+          ctx.beginPath();
+          ctx.moveTo(cx - 38 * s, gy - 40 * s);
+          ctx.lineTo(cx + 38 * s, gy - 40 * s);
+          ctx.lineTo(cx + 33 * s, gy + 18 * s);
+          ctx.lineTo(cx - 33 * s, gy + 18 * s);
+          ctx.closePath();
+          ctx.fillStyle = "#fff6df";
+          ctx.fill();
+          ctx.strokeStyle = "#e0c892";
+          ctx.lineWidth = 2.5 * s;
+          ctx.stroke();
+
+          // 노랑·빨강·분홍·초록 차양
+          var colors = ["#ffc531", "#e5484d", "#f28bb4", "#14b86a"];
+          var topY = gy - 64 * s, botY = gy - 44 * s;
+          for (var i = 0; i < 4; i++) {
+            var tx0 = cx + (-40 + i * 20) * s, tx1 = cx + (-20 + i * 20) * s;
+            var bx0 = cx + (-46 + i * 23) * s, bx1 = cx + (-23 + i * 23) * s;
+            ctx.fillStyle = colors[i];
+            ctx.beginPath();
+            ctx.moveTo(tx0, topY); ctx.lineTo(tx1, topY);
+            ctx.lineTo(bx1, botY); ctx.lineTo(bx0, botY);
+            ctx.closePath(); ctx.fill();
+            ctx.beginPath();
+            ctx.arc((bx0 + bx1) / 2, botY, 11.5 * s, 0, Math.PI);
+            ctx.fill();
+          }
+
+          // 얼굴
+          var eyeY = gy - 24 * s;
+          ctx.strokeStyle = "#17301f";
+          ctx.fillStyle = "#17301f";
+          ctx.lineWidth = 2.6 * s;
+          if (bad) {
+            ctx.beginPath();
+            ctx.moveTo(cx - 19 * s, eyeY - 4 * s); ctx.lineTo(cx - 11 * s, eyeY); ctx.lineTo(cx - 19 * s, eyeY + 4 * s);
+            ctx.moveTo(cx + 19 * s, eyeY - 4 * s); ctx.lineTo(cx + 11 * s, eyeY); ctx.lineTo(cx + 19 * s, eyeY + 4 * s);
+            ctx.stroke();
+          } else if (wow) {
+            ctx.beginPath(); ctx.arc(cx - 15 * s, eyeY + 2 * s, 5 * s, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx + 15 * s, eyeY + 2 * s, 5 * s, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.arc(cx - 15 * s, eyeY, 3.4 * s, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 15 * s, eyeY, 3.4 * s, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = "rgba(255,150,150,0.7)";
+          ctx.beginPath(); ctx.arc(cx - 25 * s, eyeY + 8 * s, 5.5 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + 25 * s, eyeY + 8 * s, 5.5 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#17301f";
+          ctx.lineWidth = 2.8 * s;
+          ctx.beginPath();
+          if (bad) ctx.arc(cx, eyeY + 13 * s, 4 * s, 0, Math.PI * 2);
+          else if (wow) ctx.arc(cx, eyeY + 7 * s, 6 * s, 0.1 * Math.PI, 0.9 * Math.PI);
+          else ctx.arc(cx, eyeY + 6 * s, 6.5 * s, 0.2 * Math.PI, 0.8 * Math.PI);
+          ctx.stroke();
+          return gy;
+        }
+
+        // 가요의 팔과 체크 목록 (카트 앞면에 걸쳐 든다)
+        function drawChecklist(s, top, gy, p) {
+          var cx = basket.x;
+          var pop = ((reaction.type === "good" || reaction.type === "wow") && p >= 0) ? 1 + Math.sin(p * Math.PI) * 0.13 : 1;
+          var bx = cx + 15 * s, by = top + 17 * s + basket.squash * 3;
+          var scribble = (reaction.type === "good" && p >= 0) ? Math.sin(performance.now() / 34) * 2.2 * s : 0;
+
+          ctx.strokeStyle = "#f2c078";
+          ctx.lineWidth = 6.5 * s;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(cx - 35 * s, gy - 12 * s);
+          ctx.quadraticCurveTo(cx - 22 * s, top + 8 * s, bx - 17 * s, by - 4 * s);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx + 35 * s, gy - 12 * s);
+          ctx.quadraticCurveTo(cx + 40 * s, top + 10 * s, bx + 25 * s + scribble, by + 8 * s);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(-0.07);
+          ctx.scale(pop, pop);
+          ctx.fillStyle = "#fffdf6";
+          ctx.strokeStyle = "#d9c9a3";
+          ctx.lineWidth = 2.5 * s;
+          roundRect(ctx, -18 * s, -22 * s, 36 * s, 44 * s, 5 * s);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#b07a45";
+          roundRect(ctx, -7 * s, -27 * s, 14 * s, 9 * s, 3 * s);
+          ctx.fill();
+          for (var i = 0; i < 3; i++) {
+            var ry = (-11 + i * 12) * s;
+            ctx.strokeStyle = "#c9d4cb";
+            ctx.lineWidth = 3 * s;
+            ctx.beginPath(); ctx.moveTo(-3 * s, ry); ctx.lineTo(13 * s, ry); ctx.stroke();
+            var fresh = i === 2 && (reaction.type === "good" || reaction.type === "wow") && p >= 0;
+            ctx.strokeStyle = "#0d9455";
+            ctx.lineWidth = (fresh ? 4.2 : 3.2) * s;
+            ctx.beginPath();
+            ctx.moveTo(-14 * s, ry - 1 * s);
+            ctx.lineTo(-10.5 * s, ry + 3 * s);
+            ctx.lineTo(-4.5 * s, ry - 5 * s);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 연필
+          ctx.save();
+          ctx.translate(bx + 26 * s + scribble, by + 7 * s);
+          ctx.rotate(0.65);
+          ctx.fillStyle = "#ffc531";
+          roundRect(ctx, -3.5 * s, -17 * s, 7 * s, 26 * s, 2 * s);
+          ctx.fill();
+          ctx.fillStyle = "#f2c078";
+          ctx.beginPath();
+          ctx.moveTo(-3.5 * s, 9 * s); ctx.lineTo(3.5 * s, 9 * s); ctx.lineTo(0, 17 * s);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = "#f2c078";
+          ctx.beginPath(); ctx.arc(bx - 17 * s, by - 4 * s, 5 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(bx + 25 * s + scribble, by + 8 * s, 5 * s, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 마요: 벽돌빛 빨간 캡의 마요네즈. 카트 앞쪽에서 줄을 끌며 달린다.
+        function drawMayo(s, top, bh, p) {
+          var side = basket.pullDir;
+          var facing = side >= 0 ? 1 : -1;
+          var floorY = top + bh + 24;
+          var mx = basket.x + side * (basketW() / 2 + 44 * s);
+          var speed = clamp(Math.abs(basket.vx) / 650, 0, 1);
+          var hop = 0, shakeX = 0;
+          if (reaction.who === "mayo" && p >= 0) {
+            if (reaction.type === "wow") hop = -Math.abs(Math.sin(p * Math.PI * 2)) * 13 * s;
+            else if (reaction.type === "good" || reaction.type === "cheer") hop = -Math.abs(Math.sin(p * Math.PI)) * 8 * s;
+            else if (reaction.type === "bad") shakeX = Math.sin(p * Math.PI * 6) * 3.5 * s * (1 - p);
+          }
+          var bad = reaction.type === "bad" && p >= 0;
+          var cheer = (reaction.type === "wow" || reaction.type === "cheer") && p >= 0;
+
+          // 끄는 줄
+          ctx.strokeStyle = "#8a6d3b";
+          ctx.lineWidth = 3.2 * s;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(basket.x + side * basketW() / 2, top + 3);
+          ctx.quadraticCurveTo(
+            basket.x + side * (basketW() / 2 + 22 * s), top + 16 * s,
+            mx + shakeX - facing * 37 * s, floorY - 42 * s + hop
+          );
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(mx + shakeX, floorY + hop);
+          ctx.scale(facing * s, s);
+
+          // 발
+          var swing = Math.sin(basket.runPhase) * 11 * speed;
+          ctx.fillStyle = "#c23b31";
+          ctx.beginPath(); ctx.ellipse(-8 + swing, -3, 10.5, 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(10 - swing, -3, 10.5, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+          ctx.rotate(0.09 * speed + (bad ? -0.05 : 0));
+
+          // 팔: 뒤쪽은 줄을 잡고, 앞쪽은 응원하거나 흔든다
+          ctx.strokeStyle = "#f2c078";
+          ctx.lineWidth = 8;
+          ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(-17, -48); ctx.lineTo(-37, -42); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(18, -48);
+          if (cheer) ctx.lineTo(33, -70);
+          else ctx.lineTo(31, -36 + Math.sin(basket.runPhase) * 7 * speed);
+          ctx.stroke();
+
+          // 몸통
+          ctx.beginPath();
+          ctx.moveTo(-24, -18);
+          ctx.bezierCurveTo(-27, -44, -22, -64, -13, -76);
+          ctx.lineTo(13, -76);
+          ctx.bezierCurveTo(22, -64, 27, -44, 24, -18);
+          ctx.bezierCurveTo(23, -8, 14, -4, 0, -4);
+          ctx.bezierCurveTo(-14, -4, -23, -8, -24, -18);
+          ctx.closePath();
+          ctx.fillStyle = "#fffdf4";
+          ctx.fill();
+          ctx.strokeStyle = "#e2d2ac";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // 벽돌빛 빨간 캡 (글자 없이, 꼭지는 짧게 닫힌 형태)
+          ctx.fillStyle = "#c23b31";
+          roundRect(ctx, -15, -97, 30, 23, 6);
+          ctx.fill();
+          ctx.fillStyle = "#a93228";
+          roundRect(ctx, -7, -105, 14, 10, 4);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(0,0,0,0.16)";
+          ctx.lineWidth = 2.6;
+          [-8, 0, 8].forEach(function (rx) {
+            ctx.beginPath(); ctx.moveTo(rx, -93); ctx.lineTo(rx, -78); ctx.stroke();
+          });
+
+          // 얼굴
+          ctx.fillStyle = "#17301f";
+          ctx.strokeStyle = "#17301f";
+          ctx.lineWidth = 2.8;
+          if (bad) {
+            ctx.beginPath();
+            ctx.moveTo(-13, -57); ctx.lineTo(-5, -52); ctx.lineTo(-13, -47);
+            ctx.moveTo(14, -57); ctx.lineTo(6, -52); ctx.lineTo(14, -47);
+            ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.arc(-8, -52, 3.4, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(10, -52, 3.4, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = "rgba(255,150,150,0.7)";
+          ctx.beginPath(); ctx.arc(-17, -43, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(19, -43, 6, 0, Math.PI * 2); ctx.fill();
+          if (bad) {
+            ctx.strokeStyle = "#17301f";
+            ctx.beginPath();
+            ctx.moveTo(-5, -38); ctx.quadraticCurveTo(0, -42, 5, -38); ctx.quadraticCurveTo(9, -35, 12, -38);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = "#17301f";
+            ctx.beginPath(); ctx.ellipse(2, -40, 5.5, cheer ? 7 : 5, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          return { x: mx, floorY: floorY };
+        }
+
+        function drawSpeechBubble(x, y, p) {
+          if (!reaction.text || p < 0) return;
+          var alpha = p > 0.82 ? (1 - p) / 0.18 : 1;
+          var scale = p < 0.16 ? 0.7 + (p / 0.16) * 0.3 : 1;
+          ctx.save();
+          ctx.globalAlpha = clamp(alpha, 0, 1);
+          ctx.font = "800 13.5px 'Pretendard Variable',Pretendard,sans-serif";
+          var tw = ctx.measureText(reaction.text).width + 24;
+          var bx = clamp(x, tw / 2 + 6, W - tw / 2 - 6);
+          ctx.translate(bx, y);
+          ctx.scale(scale, scale);
+          ctx.fillStyle = "#fffdf6";
+          ctx.strokeStyle = "rgba(13,148,85,0.35)";
+          ctx.lineWidth = 2;
+          roundRect(ctx, -tw / 2, -16, tw, 32, 16);
+          ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-6, 14); ctx.lineTo(6, 14); ctx.lineTo(0, 24);
+          ctx.closePath();
+          ctx.fillStyle = "#fffdf6";
+          ctx.fill();
+          ctx.fillStyle = "#17301f";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(reaction.text, 0, 0.5);
+          ctx.restore();
+        }
+
+        function drawBasket() {
+          var bw = basketW();
+          var bh = bw * 0.62;
+          var top = basketTop();
+          var s = bw / 110;
+          var squashY = 1 - basket.squash * 0.13;
+          var squashX = 1 + basket.squash * 0.1;
+          var p = reactProgress();
+          var poseP = reducedMotion ? -1 : p;
+
+          // ground shadow
+          ctx.fillStyle = "rgba(13,110,64,0.18)";
+          ctx.beginPath();
+          ctx.ellipse(basket.x, top + bh + 26, bw * 0.72, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          var gy = drawGayo(s, top, poseP);
+
+          ctx.save();
+          ctx.translate(basket.x, top + bh);
+          ctx.rotate(basket.tilt);
+          ctx.scale(squashX, squashY);
+          ctx.translate(0, -bh);
+
+          // cart body (trapezoid)
+          var inset = bw * 0.13;
+          ctx.beginPath();
+          ctx.moveTo(-bw / 2, 0);
+          ctx.lineTo(bw / 2, 0);
+          ctx.lineTo(bw / 2 - inset, bh);
+          ctx.lineTo(-bw / 2 + inset, bh);
+          ctx.closePath();
+          var grad = ctx.createLinearGradient(0, 0, 0, bh);
+          grad.addColorStop(0, "#1cc977");
+          grad.addColorStop(1, "#0d9455");
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // slats
+          ctx.save();
+          ctx.clip();
+          ctx.strokeStyle = "rgba(255,255,255,0.35)";
+          ctx.lineWidth = 4;
+          for (var i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            ctx.moveTo(i * bw / 7.4, 4);
+            ctx.lineTo(i * bw / 9.2, bh - 2);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = "rgba(255,255,255,0.22)";
+          ctx.beginPath();
+          ctx.moveTo(-bw / 2, bh * 0.52);
+          ctx.lineTo(bw / 2, bh * 0.52);
+          ctx.stroke();
+          ctx.restore();
+
+          // rim (황금쿠폰 배율 중에는 더 진한 금색)
+          ctx.fillStyle = goldenLeft > 0 ? "#f59f00" : "#ffc531";
+          roundRect(ctx, -bw / 2 - 5, -9, bw + 10, 17, 8);
+          ctx.fill();
+          ctx.fillStyle = "rgba(0,0,0,0.08)";
+          roundRect(ctx, -bw / 2 - 5, 2, bw + 10, 6, 3);
+          ctx.fill();
+
+          ctx.restore();
+
+          drawChecklist(s, top, gy, poseP);
+
+          // wheels (outside squash so they stay round)
+          ctx.save();
+          ctx.translate(basket.x, top + bh + 13);
+          [-bw * 0.3, bw * 0.3].forEach(function (wx) {
+            ctx.save();
+            ctx.translate(wx, 0);
+            ctx.fillStyle = "#2b3a30";
+            ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
+            ctx.rotate(basket.wheel);
+            ctx.strokeStyle = "#d9e8dd";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-7, 0); ctx.lineTo(7, 0);
+            ctx.moveTo(0, -7); ctx.lineTo(0, 7);
+            ctx.stroke();
+            ctx.restore();
+          });
+          ctx.restore();
+
+          var mayo = drawMayo(s, top, bh, poseP);
+
+          if (reaction.who === "gayo") drawSpeechBubble(basket.x, top - 116 * s, p);
+          else drawSpeechBubble(mayo.x, mayo.floorY - 126 * s, p);
+        }
+
+        function draw() {
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          ctx.save();
+          if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake) * 0.6);
+          ctx.drawImage(bgCanvas, 0, 0, W, H);
+          for (var i = 0; i < items.length; i++) drawItem(items[i]);
+          drawBasket();
+
+          for (var j = 0; j < particles.length; j++) {
+            var p = particles[j];
+            ctx.globalAlpha = clamp(p.life, 0, 1);
+            ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          for (var k = 0; k < floaters.length; k++) {
+            var f = floaters[k];
+            ctx.globalAlpha = clamp(f.life * 1.4, 0, 1);
+            ctx.font = "900 " + (f.big ? 25 : 19) + "px 'Pretendard Variable',Pretendard,sans-serif";
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = "rgba(255,255,255,0.9)";
+            ctx.strokeText(f.text, f.x, f.y);
+            ctx.fillStyle = f.color;
+            ctx.fillText(f.text, f.x, f.y);
+          }
+          ctx.globalAlpha = 1;
+          ctx.restore();
+
+          if (flashRed > 0) {
+            ctx.fillStyle = "rgba(229,72,77," + flashRed.toFixed(3) + ")";
+            ctx.fillRect(0, 0, W, H);
+          }
+        }
+
+        /* ---------- loop ---------- */
+        function frame(ts) {
+          rafId = null;
+          var dt = lastTs ? clamp((ts - lastTs) / 1000, 0, 0.05) : 0.016;
+          lastTs = ts;
+          if (state === "playing" || state === "countdown" || state === "over") {
+            update(dt);
+            updateFx(dt);
+            draw();
+          }
+          if (state === "playing" || state === "countdown" || (state === "over" && (particles.length || floaters.length))) {
+            rafId = requestAnimationFrame(frame);
+          } else {
+            lastTs = 0;
+          }
+        }
+        function startLoop() {
+          if (rafId == null) { lastTs = 0; rafId = requestAnimationFrame(frame); }
+        }
+
+        /* ---------- init ---------- */
+        if ("ResizeObserver" in window) {
+          new ResizeObserver(resize).observe(stage);
+        } else {
+          window.addEventListener("resize", resize);
+        }
+        resize();
+        resetGame();
+        draw();
+      })();
+    </script>
+  </body>
+</html>
