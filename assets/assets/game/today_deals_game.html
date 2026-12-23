@@ -52,6 +52,7 @@
         margin-bottom: 10px;
       }
       .hud-box {
+        position: relative;
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 16px;
@@ -62,30 +63,19 @@
         justify-content: center;
       }
       .hud-box.right { align-items: flex-end; text-align: right; }
-      .hud-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); }
-      .hud-value { font-size: 24px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+      .hud-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); white-space: nowrap; }
+      .hud-value { font-size: 24px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
       .hud-value .unit { font-size: 13px; font-weight: 700; color: var(--muted); margin-left: 2px; }
-      .combo-mult {
-        display: none;
-        background: var(--yellow);
-        color: #4a3400;
-        font-size: 11px; font-weight: 800;
-        border-radius: 999px;
-        padding: 1px 7px;
-        margin-left: 6px;
-        vertical-align: 3px;
-      }
-      .combo-mult.on { display: inline-block; }
       .golden-badge {
         display: none;
+        position: absolute; top: -9px; left: 8px; z-index: 2;
         background: #e8a100;
         color: #fff;
         font-size: 11px; font-weight: 800;
         border-radius: 999px;
         padding: 2px 8px;
-        margin-left: 7px;
-        vertical-align: 4px;
         white-space: nowrap;
+        transform: rotate(-2deg);
       }
       .golden-badge.on { display: inline-block; }
       .hud-mid { display: flex; align-items: center; gap: 8px; }
@@ -180,7 +170,7 @@
       .start-head { display: flex; align-items: center; gap: 6px; text-align: left; margin-bottom: 16px; }
       .start-head .titles { flex: 1; min-width: 0; }
       .start-head .sub { margin: 0; }
-      .duo-scene { flex: none; width: 184px; height: auto; animation: duoBob 1.6s ease-in-out infinite alternate; }
+      .duo-scene { flex: none; width: 132px; height: auto; animation: duoBob 1.6s ease-in-out infinite alternate; }
       @keyframes duoBob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
       .rules { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; text-align: left; }
       .rule {
@@ -207,19 +197,6 @@
       .pts.plus { color: var(--green-dark); }
       .pts.minus { color: var(--red); }
 
-      .diff { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-      .diff button {
-        border: 2px solid var(--line);
-        background: transparent;
-        color: var(--ink);
-        border-radius: 14px;
-        padding: 9px 4px 7px;
-        font-size: 15px; font-weight: 800;
-        line-height: 1.25;
-      }
-      .diff button small { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 1px; white-space: nowrap; }
-      .diff button[aria-pressed="true"] { border-color: var(--green); background: rgba(20,184,106,0.12); }
-      .diff button[aria-pressed="true"] small { color: var(--green-dark); }
 
       .big-btn {
         width: 100%;
@@ -246,20 +223,101 @@
       .best-line { margin: 12px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
       .best-line b { color: var(--ink); font-variant-numeric: tabular-nums; }
 
-      /* Start card only: keep the whole card (incl. start button) inside the
-         stage without scrolling. Pause/result cards keep their spacing. */
-      #startOverlay { padding: 14px; }
-      #startOverlay .card { padding: 20px 22px 18px; }
-      #startOverlay .start-head { margin-bottom: 10px; }
-      #startOverlay .start-head h1 { margin-bottom: 4px; }
-      #startOverlay .start-head .sub { line-height: 1.45; }
-      #startOverlay .rules { gap: 5px; margin-bottom: 12px; }
-      #startOverlay .rule { padding: 8px 12px; font-size: 13.5px; line-height: 1.35; }
-      #startOverlay .diff { margin-bottom: 10px; }
-      #startOverlay .diff button { padding: 8px 4px 6px; }
-      #startOverlay .src-note { font-size: 11px; line-height: 1.45; }
-      #startOverlay .big-btn { padding: 13px; }
-      #startOverlay .best-line { margin-top: 6px; }
+      /* Start card only: keep the whole card (incl. start/share buttons)
+         inside the stage without scrolling at 390x844 (PR #392 spacing
+         compression kept and tightened for nickname/share rows).
+         Pause/result cards keep their spacing. */
+      #startOverlay { padding: 12px; }
+      #startOverlay .card { padding: 14px 18px 12px; overflow: hidden; }
+      #startOverlay .start-head { margin-bottom: 6px; }
+      #startOverlay .start-head h1 { margin-bottom: 3px; font-size: 25px; }
+      #startOverlay .start-head .sub { line-height: 1.35; font-size: 12.5px; }
+      #startOverlay .rules {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px;
+      }
+      #startOverlay .rule {
+        flex-direction: column; align-items: flex-start; gap: 2px;
+        padding: 6px 9px; font-size: 12px; line-height: 1.3;
+      }
+      #startOverlay .rule .tag { font-size: 10.5px; padding: 2px 6px; }
+      #startOverlay .rule-top {
+        display: flex; align-items: center; justify-content: space-between; width: 100%;
+      }
+      #startOverlay .rule .pts { margin-left: 0; font-size: 12px; }
+      #startOverlay .big-btn { padding: 11px; font-size: 17px; }
+
+      .intro-talk { display: flex; flex-direction: column; gap: 4px; margin-bottom: 7px; text-align: left; }
+      .talk {
+        font-size: 12px; font-weight: 600; line-height: 1.35;
+        border-radius: 12px; padding: 5px 10px; background: var(--bg);
+      }
+      .talk b { font-weight: 900; margin-right: 5px; }
+      .talk.mayo b { color: #c23b31; }
+      .talk.gayo b { color: var(--green-dark); }
+      .nick-row {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+        text-align: left; margin-bottom: 4px;
+      }
+      .nick-row label { font-size: 13px; font-weight: 800; }
+      .nick-best { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+      .nick-best b { color: var(--ink); font-variant-numeric: tabular-nums; }
+      .nick-input {
+        width: 100%; font: inherit; font-size: 16px; font-weight: 700;
+        color: var(--ink); background: var(--bg);
+        border: 2px solid var(--line); border-radius: 13px;
+        padding: 7px 13px; margin-bottom: 7px; outline: none;
+      }
+      .nick-input:focus { border-color: var(--green); }
+      .nick-input.invalid { border-color: var(--red); }
+      .nick-error { display: none; margin: -4px 0 8px; font-size: 12.5px; font-weight: 700; color: var(--red); text-align: left; }
+      .nick-error.on { display: block; }
+      .share-banner {
+        display: none; margin: 0 0 7px; padding: 6px 11px;
+        background: rgba(255,197,49,0.22); border: 1.5px solid rgba(232,161,0,0.55);
+        border-radius: 12px; font-size: 12.5px; font-weight: 800; line-height: 1.4; text-align: left;
+      }
+      .share-banner.on { display: block; }
+      .share-btn {
+        width: 100%; border: 2px solid rgba(20,184,106,0.5); background: transparent;
+        color: var(--green-dark); border-radius: 14px;
+        font-size: 14.5px; font-weight: 800; padding: 8px; margin-top: 6px;
+      }
+      .share-msg { display: none; margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: var(--green-dark); line-height: 1.45; }
+      .share-msg.on { display: block; }
+      .coupon-overlay {
+        position: absolute; inset: 0; z-index: 4;
+        display: grid; place-items: center; pointer-events: none;
+        background: rgba(120, 72, 0, 0.28);
+      }
+      .coupon-overlay[hidden] { display: none; }
+      .coupon-card {
+        background: #fff3cf; color: #6b4500; border: 3px solid #e8a100;
+        border-radius: 22px; padding: 20px 30px; text-align: center;
+        box-shadow: 0 18px 44px rgba(0,0,0,0.3); transform: rotate(-2deg);
+      }
+      .coupon-card .coupon-emo { font-size: 44px; line-height: 1.1; }
+      .coupon-card .coupon-title { font-size: 26px; font-weight: 900; }
+      .coupon-card .coupon-sub { font-size: 14px; font-weight: 800; margin-top: 3px; }
+      .receipt-title { margin: 0 0 2px; font-size: 17px; font-weight: 900; word-break: keep-all; }
+      .rank-note { font-size: 11.5px; font-weight: 700; color: var(--muted); margin: 2px 0 6px; text-align: left; }
+      .rank-list { text-align: left; }
+      .rank-row {
+        display: flex; align-items: center; gap: 9px;
+        padding: 6px 2px; border-bottom: 1px solid var(--line); font-size: 13.5px;
+      }
+      .rank-row:last-child { border-bottom: none; }
+      .rank-row .rank-no {
+        flex: none; width: 24px; height: 24px; display: grid; place-items: center;
+        background: var(--bg); border-radius: 8px; font-weight: 900; font-size: 12.5px;
+      }
+      .rank-row.me .rank-no { background: var(--yellow); color: #4a3400; }
+      .rank-row .rank-name { flex: 1; min-width: 44px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rank-row .rank-score { font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .rank-row.recent { flex-wrap: wrap; row-gap: 1px; }
+      .rank-row.recent .rank-meta { flex-basis: 100%; order: 3; }
+      .rank-row .rank-meta { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+      .prow .pmeta .minus { color: var(--red); font-weight: 800; }
+      .prow .pmeta .plus { color: var(--green-dark); font-weight: 800; }
 
       /* receipt */
       .grade { font-size: 15px; font-weight: 800; color: var(--green-dark); margin: 0 0 2px; }
@@ -332,21 +390,26 @@
       @media (max-width: 560px) {
         .wrap { padding: 10px 10px 14px; }
         .stage { height: clamp(440px, 64dvh, 600px); border-radius: 18px; }
-        .hud-value, .time-num { font-size: 20px; }
-        .hud-box { padding: 7px 11px; min-height: 52px; border-radius: 14px; }
-        .time-pill { min-width: 96px; min-height: 52px; padding: 7px 10px; border-radius: 14px; }
-        .time-bar { width: 70px; }
+        .hud { grid-template-columns: 1.3fr auto 0.8fr; gap: 6px; }
+        .hud-mid { gap: 6px; }
+        .hud-value, .time-num { font-size: 19px; }
+        .hud-value .unit { font-size: 11.5px; }
+        .hud-label { font-size: 10.5px; letter-spacing: 0.02em; }
+        .hud-box { padding: 7px 10px; min-height: 52px; border-radius: 14px; }
+        .time-pill { min-width: 76px; min-height: 52px; padding: 7px 8px; border-radius: 14px; }
+        .time-bar { width: 56px; }
+        .icon-btn { width: 38px; height: 38px; min-height: 38px; border-radius: 12px; }
         .card { padding: 22px 18px 18px; }
-        #startOverlay { padding: 12px; }
-        #startOverlay .card { padding: 18px 16px 16px; }
+        #startOverlay { padding: 10px; }
+        #startOverlay .card { padding: 12px 15px 11px; }
+        #startOverlay .start-head h1 { font-size: 23px; }
         .card h1 { font-size: 26px; }
         .start-head h1 { font-size: 24px; }
         .start-head .sub { font-size: 13.5px; }
-        .duo-scene { width: 152px; }
+        .duo-scene { width: 108px; }
         .final-score { font-size: 40px; }
         .hint .keys { display: none; }
-        .diff button small { font-size: 10.5px; }
-        .golden-badge { font-size: 10px; padding: 2px 6px; margin-left: 5px; }
+        .golden-badge { font-size: 10px; padding: 2px 6px; }
       }
       @media (prefers-reduced-motion: reduce) {
         .time-num.low, .countdown.pop, .duo-scene { animation: none; }
@@ -358,12 +421,12 @@
     <main class="wrap">
       <div class="hud" aria-live="off">
         <div class="hud-box">
-          <span class="hud-label">점수</span>
-          <span class="hud-value"><span id="scoreVal">0</span><span class="golden-badge" id="goldenBadge">황금 ×2</span></span>
+          <span class="hud-label">아낀 돈</span>
+          <span class="hud-value"><span id="scoreVal">0</span><span class="unit">원</span><span class="golden-badge" id="goldenBadge">황금 ×2</span></span>
         </div>
         <div class="hud-mid">
           <div class="time-pill">
-            <span class="time-num" id="timeVal">45</span>
+            <span class="time-num" id="timeVal">30</span>
             <div class="time-bar"><div id="timeBar"></div></div>
           </div>
           <button class="icon-btn" id="pauseBtn" type="button" aria-label="일시정지" disabled>
@@ -376,20 +439,27 @@
         </div>
         <div class="hud-box right">
           <span class="hud-label">콤보</span>
-          <span class="hud-value"><span id="comboVal">0</span><span class="unit">연속</span><span class="combo-mult" id="multBadge">×2</span></span>
+          <span class="hud-value"><span id="comboVal">0</span><span class="unit">연속</span></span>
         </div>
       </div>
 
       <div class="stage" id="stage" tabindex="0" role="application" aria-label="오늘의 특가 줍줍 게임 화면. 마우스나 손가락을 움직여 장바구니를 좌우로 옮기세요.">
         <canvas id="game"></canvas>
         <div class="countdown" id="countdown" hidden>3</div>
+        <div class="coupon-overlay" id="couponOverlay" hidden>
+          <div class="coupon-card">
+            <div class="coupon-emo" aria-hidden="true">🎟️</div>
+            <div class="coupon-title">황금쿠폰!</div>
+            <div class="coupon-sub">8초 동안 아낀 돈 2배</div>
+          </div>
+        </div>
 
         <div class="overlay" id="startOverlay">
           <div class="card">
             <div class="start-head">
               <div class="titles">
-                <h1>장바구니 <span class="accent">담기</span></h1>
-                <p class="sub">마요는 카트 끌기,<br />가요는 목록 체크!<br />세일 상품을 담아요.</p>
+                <h1>오늘의 특가 <span class="accent">줍줍!</span></h1>
+                <p class="sub">30초 동안 세일 상품만 담고<br />최대한 많이 아껴요.</p>
               </div>
               <svg class="duo-scene" viewBox="0 0 360 190" aria-hidden="true">
                 <line x1="18" y1="174" x2="342" y2="174" stroke="rgba(13,148,85,0.3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12" />
@@ -465,20 +535,27 @@
                 <path d="M238 30 l2.8 6.4 6.4 2.8 -6.4 2.8 -2.8 6.4 -2.8 -6.4 -6.4 -2.8 6.4 -2.8 Z" fill="#f28bb4" />
               </svg>
             </div>
+            <div class="intro-talk">
+              <div class="talk mayo"><b>마요</b>야야야!! 오늘 세일 대박이야! 최대한 많이 아껴줘!!</div>
+              <div class="talk gayo"><b>가요</b>네, 목록 준비했어요! 초록 테두리만 담아주세요. 빨간 비싼 상품은 피하시고요.</div>
+            </div>
+            <div class="nick-row">
+              <label for="nickInput">닉네임</label>
+              <span class="nick-best" id="nickBest">이 기기 기록이 아직 없어요</span>
+            </div>
+            <input class="nick-input" id="nickInput" type="text" maxlength="12" autocomplete="off"
+              placeholder="1~12자로 입력해 주세요" aria-label="닉네임 (1~12자)" />
+            <p class="nick-error" id="nickError">닉네임을 1~12자로 입력해 주세요.</p>
+            <p class="share-banner" id="shareBanner">🎟️ 공유 보너스 예약됨 · 이번 판 33초 + 황금쿠폰 8초</p>
             <div class="rules">
-              <div class="rule"><span class="tag sale">신상</span><span>실제 신상·델리 상품은 <b>담기</b></span><span class="pts plus">+점수</span></div>
-              <div class="rule"><span class="tag pricey">비싸요</span><span>비싼 상품은 <b>피하기</b></span><span class="pts minus">−300</span></div>
-              <div class="rule"><span class="tag coupon">황금쿠폰</span><span>잡으면 8초간 <b>점수 두 배</b></span><span class="pts plus">×2</span></div>
-              <div class="rule"><span class="tag time">시간</span><span>시계는 <b>시간 늘리기</b></span><span class="pts plus">+3초</span></div>
+              <div class="rule"><span class="rule-top"><span class="tag sale">초록 테두리</span><span class="pts plus">+아낀 돈</span></span><span>세일 상품은 <b>담기</b></span></div>
+              <div class="rule"><span class="rule-top"><span class="tag pricey">빨간 테두리</span><span class="pts minus">−감점</span></span><span>비싼 상품은 <b>피하기</b></span></div>
+              <div class="rule"><span class="rule-top"><span class="tag coupon">황금쿠폰</span><span class="pts plus">×2</span></span><span>8초간 <b>아낀 돈 두 배</b></span></div>
+              <div class="rule"><span class="rule-top"><span class="tag time">시간</span><span class="pts plus">+3초</span></span><span>시계는 <b>시간 늘리기</b></span></div>
             </div>
-            <div class="diff" role="group" aria-label="난이도 선택">
-              <button type="button" data-diff="easy" aria-pressed="false">쉬움<small>60초 · 느긋하게</small></button>
-              <button type="button" data-diff="normal" aria-pressed="true">보통<small>45초 · 기본</small></button>
-              <button type="button" data-diff="hard" aria-pressed="false">어려움<small>40초 · 점수 1.5배</small></button>
-            </div>
-            <p class="src-note" style="margin:0 0 12px">판매처가 특정되는 화제의 신상 6종과 마트 델리 7종이 섞여 떨어져요.<br />끝나면 담은 상품으로 <b>어디 가면 되는지</b> 정리해드려요.</p>
-            <button class="big-btn" id="startBtn" type="button">장보기 시작</button>
-            <p class="best-line" id="bestLine" hidden>이번 접속 최고 점수 <b id="bestVal">0</b>점</p>
+            <button class="big-btn" id="startBtn" type="button">게임 시작</button>
+            <button class="share-btn" id="shareBtn" type="button">친구에게 공유하고 보너스 받기</button>
+            <p class="share-msg" id="shareMsg" role="status"></p>
           </div>
         </div>
 
@@ -493,15 +570,19 @@
 
         <div class="overlay" id="overOverlay" hidden>
           <div class="card">
+            <p class="receipt-title" id="receiptTitle">장보기 영수증</p>
             <p class="grade" id="gradeVal">장보기 고수</p>
-            <div class="final-score"><span id="finalScore">0</span><small>점</small></div>
-            <div class="new-best" id="newBest">최고 점수 갱신!</div>
+            <div class="final-score"><span id="finalScore">0</span><small>원 아꼈어요</small></div>
+            <div class="new-best" id="newBest">내 최고 기록 갱신!</div>
             <div class="receipt">
-              <div class="row"><span>담은 상품</span><b id="rCaught">0개</b></div>
-              <div class="row"><span>장바구니 합계</span><b class="save" id="rSaved">0원</b></div>
-              <div class="row"><span>최고 콤보</span><b id="rCombo">0연속</b></div>
-              <div class="row"><span>비싼 상품 지출</span><b class="spend" id="rSpent">0원</b></div>
+              <div class="row"><span>총 아낀 돈</span><b class="save" id="rTotal">0원</b></div>
+              <div class="row"><span>담은 상품 / 놓친 상품</span><b id="rCaught">0개 / 0개</b></div>
+              <div class="row"><span>최대 콤보</span><b id="rCombo">0연속</b></div>
+              <div class="row"><span>함정 감점</span><b class="spend" id="rPenalty">0원</b></div>
               <div class="row"><span>보너스</span><b id="rBonus">없음</b></div>
+              <div class="row"><span>기록 저장</span><b id="rRecordSaved">이 기기에 저장했어요</b></div>
+              <div class="row"><span>내 최고 기록</span><b id="rPersonalBest">0원</b></div>
+              <div class="row"><span>내 순위 (이 기기)</span><b id="rMyRank">-</b></div>
             </div>
             <div class="reco" id="recoBox" hidden>
               <div class="reco-main" id="recoMain"></div>
@@ -509,11 +590,23 @@
             </div>
             <div class="plist-head"><h2>담은 상품</h2><span class="cnt" id="caughtCnt"></span></div>
             <div class="plist" id="caughtList"></div>
+            <p class="src-note">아낀 돈 계산: 뚱띠 방어회는 확인된 할인액(52,800원→36,960원), 나머지는 가격의 20%(10원 반올림), 가격 미표기 상품은 1,000원으로 계산했어요. 황금쿠폰 중 담은 상품은 2배로 집계돼요.<br />마트·편의점 이름을 누르면 마트가요 웹에서 해당 점포를 볼 수 있어요.</p>
             <div class="plist-head"><h2>놓친 상품</h2><span class="cnt" id="missedCnt"></span></div>
             <div class="plist" id="missedList"></div>
-            <p class="src-note">신상은 2026-12-22 편의점 신상부 기준 · 가격과 판매처는 매장마다 다를 수 있어요.<br />마트·편의점 이름을 누르면 마트가요 웹에서 해당 점포를 볼 수 있어요.</p>
-            <button class="big-btn" id="againBtn" type="button">한 번 더 장보기</button>
-            <button class="ghost-btn" id="changeDiffBtn" type="button">난이도 바꾸기</button>
+            <div id="trapSection" hidden>
+              <div class="plist-head"><h2>잘못 담은 함정</h2><span class="cnt" id="trapCnt"></span></div>
+              <div class="plist" id="trapList"></div>
+            </div>
+            <div class="plist-head"><h2>순위표</h2><span class="cnt" id="rankCnt"></span></div>
+            <p class="rank-note">서버 순위가 아니라 <b>이 기기 기록</b>이에요. 닉네임별 최고 기록 상위 10개예요.</p>
+            <div class="rank-list" id="rankList"></div>
+            <div class="plist-head"><h2>최근 기록</h2><span class="cnt" id="recentCnt"></span></div>
+            <div class="rank-list" id="recentList"></div>
+            <p class="src-note" id="recordSummary"></p>
+            <button class="big-btn" id="againBtn" type="button">한 판 더 하기</button>
+            <button class="share-btn" id="shareBtn2" type="button">공유 보너스 받기</button>
+            <p class="share-msg" id="shareMsg2" role="status"></p>
+            <button class="ghost-btn" id="homeBtn" type="button">홈으로 가기</button>
           </div>
         </div>
       </div>
@@ -532,7 +625,6 @@
         var timeVal = document.getElementById("timeVal");
         var timeBar = document.getElementById("timeBar");
         var comboVal = document.getElementById("comboVal");
-        var multBadge = document.getElementById("multBadge");
         var goldenBadge = document.getElementById("goldenBadge");
         var pauseBtn = document.getElementById("pauseBtn");
         var soundBtn = document.getElementById("soundBtn");
@@ -540,40 +632,42 @@
         var pauseOverlay = document.getElementById("pauseOverlay");
         var overOverlay = document.getElementById("overOverlay");
         var countdownEl = document.getElementById("countdown");
+        var couponOverlay = document.getElementById("couponOverlay");
+        var nickInput = document.getElementById("nickInput");
+        var nickError = document.getElementById("nickError");
         var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        var DIFFS = {
-          easy:   { time: 60, speed: 0.82, spawn: 1.15, bad: 0.16, scoreMul: 1 },
-          normal: { time: 45, speed: 1.0,  spawn: 1.0,  bad: 0.22, scoreMul: 1 },
-          hard:   { time: 40, speed: 1.28, spawn: 0.82, bad: 0.30, scoreMul: 1.5 }
-        };
-        var diffKey = "normal";
+        // 기본 30초. 공유 보너스 예약 시 다음 판만 33초 + 시작부터 황금쿠폰 8초.
+        var BASE_SECONDS = 30;
+        var SHARE_BONUS_SECONDS = 33;
 
-        // 실제 상품 (2026-12-22 편의점 신상부 기준, 확인된 판매처·가격)
+        // 실제 상품 13종. saved = 아낀 돈(가격의 20%, 10원 반올림).
+        // 뚱띠 방어회만 확인된 실제 할인액, 가격 미표기 2종은 1,000원 고정.
         var PRODUCTS = [
-          { name: "피스타치오 머랭롤", emoji: "🧁", price: 4900, priceLabel: "4,900원", stores: ["CU"], cat: "디저트" },
-          { name: "콘칲 김장김치맛", emoji: "🌽", price: 1700, priceLabel: "1,700원", stores: ["CU", "GS25", "세븐일레븐", "이마트24"], cat: "과자" },
-          { name: "불오징어집", emoji: "🦑", price: 2250, priceLabel: "2,250원", stores: ["이마트"], cat: "과자" },
-          { name: "잉어왔수다", emoji: "🐠", price: 2500, priceLabel: "2,500원", stores: ["이마트24"], cat: "과자" },
-          { name: "성수310 붕어빵", emoji: "🐟", price: 4900, priceLabel: "4,900원", stores: ["이마트24"], cat: "델리" },
-          { name: "복심이 딸기샌드위치", emoji: "🥪", price: 3900, priceLabel: "3,900원", stores: ["GS25"], cat: "델리" },
-          // 화제의 마트 델리
-          { name: "두 마리 오븐구이 치킨", emoji: "🍗", price: 9980, priceLabel: "9,980원", stores: ["이마트"], cat: "마트델리" },
-          { name: "패밀리 초밥 30입", emoji: "🍣", price: 19980, priceLabel: "19,980원", stores: ["이마트"], cat: "마트델리" },
-          { name: "큰 치킨", emoji: "🐔", price: 8994, priceLabel: "8,994원", stores: ["롯데마트"], cat: "마트델리" },
-          { name: "골라먹는 스시가게", emoji: "🍣", price: 5490, priceLabel: "3,990~6,990원", stores: ["롯데마트"], cat: "마트델리" },
-          { name: "뚱띠 방어회", emoji: "🐟", price: 36960, priceLabel: "36,960원", stores: ["롯데마트"], cat: "마트델리" },
-          { name: "당당치킨", emoji: "🍗", price: 0, scorePrice: 7000, priceLabel: "가격 점포별 상이", stores: ["홈플러스"], cat: "마트델리" },
-          { name: "로티세리 치킨", emoji: "🍗", price: 0, scorePrice: 8000, priceLabel: "가격 점포별 상이", stores: ["코스트코"], cat: "마트델리" }
+          { name: "피스타치오 머랭롤", emoji: "🧁", price: 4900, priceLabel: "4,900원", stores: ["CU"], cat: "디저트", saved: 980 },
+          { name: "콘칲 김장김치맛", emoji: "🌽", price: 1700, priceLabel: "1,700원", stores: ["CU"], cat: "과자", saved: 340 },
+          { name: "불오징어집", emoji: "🦑", price: 2250, priceLabel: "2,250원", stores: ["이마트"], cat: "과자", saved: 450 },
+          { name: "잉어왔수다", emoji: "🐟", price: 2500, priceLabel: "2,500원", stores: ["이마트24"], cat: "과자", saved: 500 },
+          { name: "성수310 붕어빵", emoji: "🍞", price: 4900, priceLabel: "4,900원", stores: ["이마트24"], cat: "델리", saved: 980 },
+          { name: "복심이 딸기샌드위치", emoji: "🍓", price: 3900, priceLabel: "3,900원", stores: ["GS25"], cat: "델리", saved: 780 },
+          { name: "두 마리 오븐구이 치킨", emoji: "🍗", price: 9980, priceLabel: "9,980원", stores: ["이마트"], cat: "마트델리", saved: 2000 },
+          { name: "패밀리 초밥", emoji: "🍣", price: 19980, priceLabel: "19,980원", stores: ["이마트"], cat: "마트델리", saved: 4000 },
+          { name: "큰 치킨", emoji: "🍗", price: 8994, priceLabel: "8,994원", stores: ["롯데마트"], cat: "마트델리", saved: 1800 },
+          { name: "골라먹는 스시가게", emoji: "🍱", price: 5490, priceLabel: "3,990~6,990원", stores: ["롯데마트"], cat: "마트델리", saved: 1100 },
+          { name: "뚱띠 방어회", emoji: "🐠", price: 36960, priceLabel: "52,800→36,960원", stores: ["롯데마트"], cat: "마트델리", saved: 15840 },
+          { name: "당당치킨", emoji: "🍗", price: 0, priceLabel: "가격 미표기", stores: ["홈플러스"], cat: "마트델리", saved: 1000 },
+          { name: "로티세리 치킨", emoji: "🍖", price: 0, priceLabel: "가격 미표기", stores: ["코스트코"], cat: "마트델리", saved: 1000 }
         ];
         var GENERIC_STORES = { "편의점": true, "대형마트": true };
         var CAT_COLORS = { "디저트": "#e56b9f", "델리": "#ef8354", "과자": "#14b86a", "마트델리": "#e8590c" };
         var MARTGAYO_WEB = "https://skystudio7.github.io/martgayo-web/";
         var BRAND_SLUGS = { "CU": "cu", "GS25": "gs25", "이마트24": "emart24", "세븐일레븐": "7eleven", "이마트": "emart", "롯데마트": "lottemart", "홈플러스": "homeplus", "코스트코": "costco" };
+        // 함정 4종 (빨간 테두리): 담으면 감점 + 콤보 리셋, 점수는 0원 아래로 안 감
         var BAD = [
-          ["와인", "🍷", 89000], ["샴페인", "🍾", 120000], ["랍스터", "🦞", 98000],
-          ["대게", "🦀", 85000], ["멜론 선물세트", "🍈", 59000], ["꿀 선물세트", "🍯", 72000],
-          ["위스키", "🥃", 145000], ["캐비어", "🫙", 99000]
+          { name: "정가 한우 세트", emoji: "🥩", price: 89000, penalty: 3000 },
+          { name: "프리미엄 선물세트", emoji: "🎁", price: 120000, penalty: 4000 },
+          { name: "수입 체리 한 박스", emoji: "🍒", price: 45000, penalty: 2000 },
+          { name: "명품 프라이팬", emoji: "🍳", price: 79000, penalty: 2500 }
         ];
 
         var W = 0, H = 0, DPR = 1;
@@ -581,13 +675,16 @@
 
         var state = "idle"; // idle | countdown | playing | paused | over
         var items = [], floaters = [], particles = [];
-        var score = 0, combo = 0, bestCombo = 0, caught = 0, saved = 0, spent = 0, badCaught = 0;
-        var goldenLeft = 0, couponsCaught = 0, timeCaught = 0;
+        // score = 총 아낀 돈(원). grossSaved = 담은 상품 아낀 돈 합계(황금 2배 포함),
+        // penaltyApplied = 실제로 깎인 함정 감점(0원 바닥 때문에 명목 감점과 다를 수 있음)
+        var score = 0, grossSaved = 0, penaltyApplied = 0;
+        var combo = 0, bestCombo = 0, caught = 0, badCaught = 0;
+        var goldenLeft = 0, couponsCaught = 0, timeCaught = 0, couponPauseLeft = 0;
         var GOLDEN_SECONDS = 8;
-        var caughtMap = {}, missedMap = {}, missedCount = 0, lastProductIdx = -1, hasRangePrice = false, hasUnknownPrice = false;
-        var timeLeft = DIFFS.normal.time, totalTime = DIFFS.normal.time, elapsed = 0;
-        var spawnTimer = 0, shake = 0, flashRed = 0;
-        var bestScore = 0;
+        var caughtMap = {}, missedMap = {}, badMap = {}, missedCount = 0, lastProductIdx = -1;
+        var timeLeft = BASE_SECONDS, totalTime = BASE_SECONDS, elapsed = 0;
+        var spawnTimer = 0, spawnCount = 0, bonusFlip = false, shake = 0, flashRed = 0;
+        var nickname = "", usedShareBonus = false, recordSavedThisGame = false;
         var basket = { x: 0, targetX: 0, vx: 0, squash: 0, wheel: 0, tilt: 0, pullDir: 1, pullTarget: 1, runPhase: 0 };
         var reaction = { type: "", who: "gayo", text: "", start: 0, dur: 0 };
         var lastIdleBubble = 0, idleFlip = false;
@@ -602,7 +699,8 @@
         function rand(a, b) { return a + Math.random() * (b - a); }
         function fmt(n) { return n.toLocaleString("ko-KR"); }
         function basketW() { return clamp(W * 0.17, 86, 132); }
-        function basketMargin() { return basketW() / 2 + 42; } // 마요가 카트 옆에 설 자리
+        function basketMinX() { return W * 0.16; } // 카트 이동 범위 16~84%
+        function basketMaxX() { return W * 0.84; }
         function basketTop() { return H - 118; }
         function itemSize() { return clamp(W * 0.058, 36, 54); }
 
@@ -699,8 +797,8 @@
           canvas.width = Math.round(W * DPR);
           canvas.height = Math.round(H * DPR);
           if (!basket.x) { basket.x = W / 2; basket.targetX = W / 2; }
-          basket.x = clamp(basket.x, basketMargin(), W - basketMargin());
-          basket.targetX = clamp(basket.targetX, basketMargin(), W - basketMargin());
+          basket.x = clamp(basket.x, basketMinX(), basketMaxX());
+          basket.targetX = clamp(basket.targetX, basketMinX(), basketMaxX());
           buildBackground();
           draw();
         }
@@ -748,16 +846,149 @@
           if (soundOn) { ensureAudio(); tone(784, 0.1, "triangle", 0.12); }
         });
 
+        /* ---------- 기기 내 기록 (localStorage) ----------
+           서버 순위는 Supabase game_records 테이블·RLS·RPC가 새로 필요해
+           이번 범위에서는 구현하지 않는다. 기록은 이 기기에만 저장된다. */
+        var LS_NICK = "cart-game-nickname";
+        var LS_SHARE = "cart-game-share-bonus";
+        var LS_RECORDS = "cart-game-records";
+        function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+        function lsSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+        function lsRemove(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+        function escapeHtml(t) {
+          return String(t).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function loadRecords() {
+          try {
+            var arr = JSON.parse(lsGet(LS_RECORDS) || "[]");
+            if (!Array.isArray(arr)) return [];
+            return arr.filter(function (r) {
+              return r && typeof r.nickname === "string" && typeof r.saved === "number";
+            });
+          } catch (e) { return []; }
+        }
+        function saveRecords(records) {
+          if (lsSet(LS_RECORDS, JSON.stringify(records))) return true;
+          // 저장 공간이 부족하면 오래된 기록 절반을 버리고 한 번 더 시도
+          var trimmed = records.slice(Math.ceil(records.length / 2));
+          return lsSet(LS_RECORDS, JSON.stringify(trimmed));
+        }
+        // 닉네임별 최고 기록, 아낀 돈 내림차순 (동점이면 먼저 세운 기록이 위)
+        function bestByNickname(records) {
+          var byNick = {};
+          records.forEach(function (r) {
+            var cur = byNick[r.nickname];
+            if (!cur || r.saved > cur.saved) byNick[r.nickname] = r;
+          });
+          return Object.keys(byNick).map(function (k) { return byNick[k]; })
+            .sort(function (a, b) {
+              if (b.saved !== a.saved) return b.saved - a.saved;
+              return String(a.date) < String(b.date) ? -1 : 1;
+            });
+        }
+        function personalBest(records, nick) {
+          var best = null;
+          records.forEach(function (r) {
+            if (r.nickname === nick && (best === null || r.saved > best)) best = r.saved;
+          });
+          return best;
+        }
+        function validNickname() {
+          var v = nickInput.value.trim();
+          var len = Array.from(v).length;
+          return len >= 1 && len <= 12 ? v : null;
+        }
+        function refreshStartInfo() {
+          document.getElementById("shareBanner").classList.toggle("on", lsGet(LS_SHARE) === "1");
+          var records = loadRecords();
+          var nick = nickInput.value.trim();
+          var mine = nick ? personalBest(records, nick) : null;
+          var el = document.getElementById("nickBest");
+          if (mine !== null) {
+            el.innerHTML = "내 최고 기록 <b>" + fmt(mine) + "원</b>";
+          } else if (records.length) {
+            var top = bestByNickname(records)[0];
+            el.innerHTML = "이 기기 최고 <b>" + fmt(top.saved) + "원</b> · 총 " + records.length + "판";
+          } else {
+            el.textContent = "이 기기 기록이 아직 없어요";
+          }
+        }
+
+        /* ---------- 공유 보너스 ---------- */
+        function grantShareBonus(msgEl, copied) {
+          lsSet(LS_SHARE, "1");
+          refreshStartInfo();
+          if (msgEl.id === "shareMsg") {
+            // 시작 화면에서는 배너가 예약 확인을 대신한다 (카드 높이 유지)
+            if (copied) {
+              document.getElementById("shareBanner").textContent =
+                "🎟️ 공유 문구 복사 완료! 친구에게 붙여넣어 보내세요 · 보너스 예약됨";
+            }
+            msgEl.classList.remove("on");
+            return;
+          }
+          msgEl.textContent = copied
+            ? "공유 문구를 복사했어요! 친구에게 붙여넣어 보내면 돼요. 다음 판은 33초 + 황금쿠폰 8초예요."
+            : "공유 보너스 예약 완료! 다음 판은 33초 + 시작부터 황금쿠폰 8초예요.";
+          msgEl.classList.add("on");
+        }
+        function copyShareText(text) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text);
+          }
+          return new Promise(function (resolve, reject) {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            if (ok) resolve(); else reject(new Error("copy failed"));
+          });
+        }
+        function shareForBonus(msgEl) {
+          var text = "오늘의 특가 줍줍! 30초 동안 세일 상품 담고 얼마나 아꼈는지 겨뤄봐요 🛒 " + MARTGAYO_WEB;
+          msgEl.classList.remove("on");
+          if (navigator.share) {
+            navigator.share({ title: "오늘의 특가 줍줍!", text: text, url: MARTGAYO_WEB }).then(function () {
+              grantShareBonus(msgEl);
+            }).catch(function (err) {
+              if (err && err.name === "AbortError") {
+                msgEl.textContent = "공유를 취소했어요. 보너스는 아직이에요.";
+                msgEl.classList.add("on");
+              } else {
+                copyShareText(text).then(function () { grantShareBonus(msgEl); }).catch(function () {
+                  msgEl.textContent = "공유에 실패했어요. 다시 시도해 주세요.";
+                  msgEl.classList.add("on");
+                });
+              }
+            });
+          } else {
+            copyShareText(text).then(function () {
+              grantShareBonus(msgEl, true);
+            }).catch(function () {
+              msgEl.textContent = "공유에 실패했어요. 다시 시도해 주세요.";
+              msgEl.classList.add("on");
+            });
+          }
+        }
+
         /* ---------- game flow ---------- */
-        function resetGame() {
-          var d = DIFFS[diffKey];
+        function resetGame(shareBonus) {
           items = []; floaters = []; particles = [];
-          score = 0; combo = 0; bestCombo = 0; caught = 0;
-          saved = 0; spent = 0; badCaught = 0;
-          goldenLeft = 0; couponsCaught = 0; timeCaught = 0;
-          caughtMap = {}; missedMap = {}; missedCount = 0; lastProductIdx = -1; hasRangePrice = false; hasUnknownPrice = false;
-          totalTime = d.time; timeLeft = d.time; elapsed = 0;
-          spawnTimer = 0.35; shake = 0; flashRed = 0;
+          score = 0; grossSaved = 0; penaltyApplied = 0;
+          combo = 0; bestCombo = 0; caught = 0; badCaught = 0;
+          goldenLeft = shareBonus ? GOLDEN_SECONDS : 0;
+          couponsCaught = 0; timeCaught = 0; couponPauseLeft = 0;
+          couponOverlay.hidden = true;
+          caughtMap = {}; missedMap = {}; badMap = {}; missedCount = 0; lastProductIdx = -1;
+          totalTime = shareBonus ? SHARE_BONUS_SECONDS : BASE_SECONDS;
+          timeLeft = totalTime; elapsed = 0;
+          spawnTimer = 0.35; spawnCount = 0; bonusFlip = false; shake = 0; flashRed = 0;
           basket.x = W / 2; basket.targetX = W / 2; basket.vx = 0; basket.squash = 0;
           basket.pullDir = 1; basket.pullTarget = 1; basket.runPhase = 0;
           reaction = { type: "", who: "gayo", text: "", start: 0, dur: 0 };
@@ -767,14 +998,37 @@
         }
 
         function startGame() {
+          var nick = validNickname();
+          if (!nick) {
+            // 닉네임이 없으면 시작하지 않고, 공유 보너스도 소모하지 않는다
+            state = "idle";
+            overOverlay.hidden = true;
+            pauseOverlay.hidden = true;
+            startOverlay.hidden = false;
+            nickInput.classList.add("invalid");
+            nickError.classList.add("on");
+            nickInput.focus();
+            draw();
+            return;
+          }
+          nickname = nick;
+          nickInput.value = nick;
+          lsSet(LS_NICK, nick);
+          nickInput.classList.remove("invalid");
+          nickError.classList.remove("on");
+          usedShareBonus = lsGet(LS_SHARE) === "1";
+          if (usedShareBonus) lsRemove(LS_SHARE); // 1회 소모
+          recordSavedThisGame = false;
           ensureAudio();
-          resetGame();
+          resetGame(usedShareBonus);
+          refreshStartInfo();
           startOverlay.hidden = true;
           overOverlay.hidden = true;
           pauseOverlay.hidden = true;
           pauseBtn.disabled = true;
           state = "countdown";
           stage.focus({ preventScroll: true });
+          setReaction("cheer", "mayo", "야야야!! 세일 대박이야!", 1500);
           var n = 3;
           countdownEl.hidden = false;
           function step() {
@@ -802,160 +1056,275 @@
           startLoop();
         }
 
-        function recordProduct(map, product) {
+        // amount = 실제로 집계된 아낀 돈(황금쿠폰 2배 포함). 놓친 상품은 기본 아낀 돈.
+        function recordProduct(map, product, amount) {
           if (!product) return;
-          if (!map[product.name]) map[product.name] = { product: product, count: 0 };
+          if (!map[product.name]) map[product.name] = { product: product, count: 0, savedTotal: 0 };
           map[product.name].count++;
+          map[product.name].savedTotal += amount;
+        }
+        function recordBad(bad) {
+          if (!badMap[bad.name]) badMap[bad.name] = { bad: bad, count: 0, penaltyTotal: 0 };
+          badMap[bad.name].count++;
+          badMap[bad.name].penaltyTotal += bad.penalty;
         }
         function storeLinkHtml(store) {
           if (GENERIC_STORES[store]) return store;
           return '<a class="store-link" href="' + MARTGAYO_WEB + '?brand=' + (BRAND_SLUGS[store] || encodeURIComponent(store)) +
             '" target="_blank" rel="noopener noreferrer">' + store + "</a>";
         }
-        function renderProductList(el, map, missed) {
-          var rows = Object.keys(map).map(function (k) { return map[k]; });
-          rows.sort(function (a, b) { return b.count - a.count; });
+        function productRows(map) {
+          return Object.keys(map).map(function (k) { return map[k]; })
+            .sort(function (a, b) { return b.savedTotal - a.savedTotal || b.count - a.count; });
+        }
+        function renderCaughtList() {
+          var el = document.getElementById("caughtList");
+          var rows = productRows(caughtMap);
           if (!rows.length) {
-            el.innerHTML = '<div class="plist-empty">' + (missed ? "놓친 상품이 없어요. 완벽해요!" : "담은 상품이 없어요. 다음 판엔 꼭 담아요!") + "</div>";
+            el.innerHTML = '<div class="plist-empty">담은 상품이 없어요. 다음 판엔 꼭 담아요!</div>';
             return;
           }
           el.innerHTML = rows.map(function (r) {
             var pr = r.product;
-            return '<div class="prow' + (missed ? " missed" : "") + '">' +
+            return '<div class="prow">' +
               '<span class="emo" aria-hidden="true">' + pr.emoji + "</span>" +
               '<span class="pinfo"><span class="pname">' + pr.name +
               (r.count > 1 ? ' <span class="x">×' + r.count + "</span>" : "") + "</span>" +
               '<br /><span class="pmeta">' + pr.priceLabel + " · " +
-              pr.stores.map(storeLinkHtml).join(" · ") + "</span></span></div>";
+              pr.stores.map(storeLinkHtml).join(" · ") +
+              ' · <span class="plus">+' + fmt(r.savedTotal) + "원</span></span></span></div>";
           }).join("");
         }
-        // 담은(또는 놓친) 상품을 가장 많이 살 수 있는 특정 점포 브랜드를 고른다
-        function bestStore(map) {
-          var kinds = Object.keys(map).length;
-          if (!kinds) return null;
+        function renderMissedList() {
+          var el = document.getElementById("missedList");
+          var rows = productRows(missedMap);
+          if (!rows.length) {
+            el.innerHTML = '<div class="plist-empty">놓친 상품이 없어요. 완벽해요!</div>';
+            return;
+          }
+          el.innerHTML = rows.map(function (r) {
+            var pr = r.product;
+            return '<div class="prow missed">' +
+              '<span class="emo" aria-hidden="true">' + pr.emoji + "</span>" +
+              '<span class="pinfo"><span class="pname">' + pr.name +
+              (r.count > 1 ? ' <span class="x">×' + r.count + "</span>" : "") + "</span>" +
+              '<br /><span class="pmeta">' + pr.priceLabel + " · " +
+              pr.stores.map(storeLinkHtml).join(" · ") +
+              " · " + fmt(r.savedTotal) + "원 아낄 수 있었어요</span></span></div>";
+          }).join("");
+        }
+        function renderTrapList() {
+          var section = document.getElementById("trapSection");
+          var rows = Object.keys(badMap).map(function (k) { return badMap[k]; })
+            .sort(function (a, b) { return b.penaltyTotal - a.penaltyTotal; });
+          section.hidden = !rows.length;
+          if (!rows.length) return;
+          document.getElementById("trapCnt").textContent = badCaught + "개 · " + rows.length + "종";
+          document.getElementById("trapList").innerHTML = rows.map(function (r) {
+            return '<div class="prow">' +
+              '<span class="emo" aria-hidden="true">' + r.bad.emoji + "</span>" +
+              '<span class="pinfo"><span class="pname">' + r.bad.name +
+              (r.count > 1 ? ' <span class="x">×' + r.count + "</span>" : "") + "</span>" +
+              '<br /><span class="pmeta">' + fmt(r.bad.price) + '원 · <span class="minus">−' +
+              fmt(r.penaltyTotal) + "원</span></span></span></div>";
+          }).join("");
+        }
+        // 담은 상품이 가장 많은 브랜드 (동점이면 아낀 돈 합계가 큰 쪽)
+        function bestBrand(map) {
           var cover = {};
           Object.keys(map).forEach(function (k) {
             var r = map[k];
             r.product.stores.forEach(function (store) {
               if (GENERIC_STORES[store]) return;
-              if (!cover[store]) cover[store] = { store: store, kinds: 0, count: 0, score: 0 };
-              cover[store].kinds++;
+              if (!cover[store]) cover[store] = { store: store, count: 0, savedTotal: 0 };
               cover[store].count += r.count;
-              cover[store].score += r.product.cat === "마트델리" ? 2 : 1;
+              cover[store].savedTotal += r.savedTotal;
             });
           });
           var best = null;
           Object.keys(cover).forEach(function (store) {
             var c = cover[store];
-            if (!best || c.score > best.score || (c.score === best.score && c.count > best.count)) best = c;
+            if (!best || c.count > best.count ||
+                (c.count === best.count && c.savedTotal > best.savedTotal)) best = c;
           });
-          if (best) best.totalKinds = kinds;
           return best;
         }
         function renderReceiptLists() {
-          renderProductList(document.getElementById("caughtList"), caughtMap, false);
-          renderProductList(document.getElementById("missedList"), missedMap, true);
-          document.getElementById("caughtCnt").textContent = caught ? caught + "개 · " + Object.keys(caughtMap).length + "종" : "";
-          document.getElementById("missedCnt").textContent = missedCount ? missedCount + "개 · " + Object.keys(missedMap).length + "종" : "";
+          renderCaughtList();
+          renderMissedList();
+          renderTrapList();
+          document.getElementById("caughtCnt").textContent =
+            caught ? caught + "개 · " + Object.keys(caughtMap).length + "종 · +" + fmt(grossSaved) + "원" : "";
+          document.getElementById("missedCnt").textContent =
+            missedCount ? missedCount + "개 · " + Object.keys(missedMap).length + "종" : "";
           var recoBox = document.getElementById("recoBox");
           var recoMain = document.getElementById("recoMain");
           var recoSub = document.getElementById("recoSub");
-          var best = bestStore(caughtMap);
-          var missedBest = bestStore(missedMap);
+          var best = bestBrand(caughtMap);
           if (best) {
             recoBox.hidden = false;
             recoMain.innerHTML = "오늘은 " + storeLinkHtml(best.store) + " 가면 돼요";
-            var sub = best.kinds === best.totalKinds
-              ? "담은 상품 " + best.totalKinds + "종을 전부 " + best.store + "에서 살 수 있어요."
-              : "담은 상품 " + best.totalKinds + "종 중 " + best.kinds + "종을 " + best.store + "에서 살 수 있어요.";
-            if (missedBest && missedBest.store !== best.store) {
-              sub += "<br />놓친 상품은 " + storeLinkHtml(missedBest.store) + "에서 챙기세요.";
-            }
-            recoSub.innerHTML = sub;
-          } else if (missedBest) {
-            recoBox.hidden = false;
-            recoMain.innerHTML = "놓친 상품은 " + storeLinkHtml(missedBest.store) + "에 있어요";
-            recoSub.innerHTML = "다음엔 " + missedBest.store + "부터 들러보세요.";
+            recoSub.innerHTML = "담은 상품 중 " + best.store + " 상품이 " + best.count +
+              "개로 가장 많아요. 이름을 누르면 마트가요에서 점포를 볼 수 있어요.";
           } else {
-            recoBox.hidden = true;
+            var missedBest = bestBrand(missedMap);
+            if (missedBest) {
+              recoBox.hidden = false;
+              recoMain.innerHTML = "놓친 상품은 " + storeLinkHtml(missedBest.store) + "에 있어요";
+              recoSub.innerHTML = "다음엔 " + missedBest.store + "부터 들러보세요.";
+            } else {
+              recoBox.hidden = true;
+            }
           }
+        }
+        function fmtRecordDate(iso) {
+          var d = new Date(iso);
+          if (isNaN(d.getTime())) return "";
+          var hh = ("0" + d.getHours()).slice(-2), mm = ("0" + d.getMinutes()).slice(-2);
+          return (d.getMonth() + 1) + "/" + d.getDate() + " " + hh + ":" + mm;
+        }
+        // 순위표(닉네임별 최고 상위 10) + 최근 기록 8 + 전체 최고/총 판수. 내 순위 반환.
+        function renderRankings(records) {
+          var ranked = bestByNickname(records);
+          var myRank = -1;
+          ranked.forEach(function (r, i) { if (r.nickname === nickname) myRank = i + 1; });
+          document.getElementById("rankCnt").textContent = ranked.length ? ranked.length + "명" : "";
+          document.getElementById("rankList").innerHTML = ranked.length
+            ? ranked.slice(0, 10).map(function (r, i) {
+                return '<div class="rank-row' + (r.nickname === nickname ? " me" : "") + '">' +
+                  '<span class="rank-no">' + (i + 1) + "</span>" +
+                  '<span class="rank-name">' + escapeHtml(r.nickname) + "</span>" +
+                  '<span class="rank-meta">담은 ' + (r.caught || 0) + " · 콤보 " + (r.bestCombo || 0) + "</span>" +
+                  '<span class="rank-score">' + fmt(r.saved) + "원</span></div>";
+              }).join("")
+            : '<div class="plist-empty">아직 기록이 없어요.</div>';
+          var recent = records.slice().sort(function (a, b) {
+            return String(b.date) < String(a.date) ? -1 : 1;
+          }).slice(0, 8);
+          document.getElementById("recentCnt").textContent = records.length ? "총 " + records.length + "판" : "";
+          document.getElementById("recentList").innerHTML = recent.length
+            ? recent.map(function (r) {
+                return '<div class="rank-row recent' + (r.nickname === nickname ? " me" : "") + '">' +
+                  '<span class="rank-name">' + escapeHtml(r.nickname) + "</span>" +
+                  '<span class="rank-meta">' + fmtRecordDate(r.date) + " · 담은 " + (r.caught || 0) +
+                  " · 놓친 " + (r.missed || 0) + (r.shareBonusUsed ? " · 공유보너스" : "") + "</span>" +
+                  '<span class="rank-score">' + fmt(r.saved) + "원</span></div>";
+              }).join("")
+            : '<div class="plist-empty">아직 기록이 없어요.</div>';
+          var top = ranked.length ? ranked[0] : null;
+          document.getElementById("recordSummary").textContent = records.length
+            ? "이 기기 전체 최고 " + fmt(top.saved) + "원 (" + top.nickname + ") · 총 " + records.length +
+              "판 기록이 이 기기에 저장돼 있어요. 서버 순위가 아니에요."
+            : "기록은 이 기기에만 저장돼요. 서버 순위가 아니에요.";
+          return myRank;
         }
 
         function endGame() {
           state = "over";
           pauseBtn.disabled = true;
+          couponOverlay.hidden = true;
           sndEnd();
-          var isBest = score > bestScore;
-          if (isBest) bestScore = score;
-          var grade, gradeNote;
-          if (score >= 7000) { grade = "👑 알뜰왕"; }
-          else if (score >= 4500) { grade = "🛒 장보기 고수"; }
-          else if (score >= 2600) { grade = "🧺 동네 장보기러"; }
-          else if (score >= 1200) { grade = "🥄 시식 코너 단골"; }
+          var records = loadRecords();
+          var prevBest = personalBest(records, nickname);
+          var savedOk = true;
+          if (!recordSavedThisGame) {
+            recordSavedThisGame = true;
+            records.push({
+              nickname: nickname,
+              saved: score,
+              caught: caught,
+              missed: missedCount,
+              bestCombo: bestCombo,
+              shareBonusUsed: usedShareBonus,
+              date: new Date().toISOString()
+            });
+            savedOk = saveRecords(records);
+            if (!savedOk) records = loadRecords();
+          }
+          var isBest = score > 0 && (prevBest === null || score > prevBest);
+          var grade;
+          if (score >= 30000) { grade = "👑 알뜰왕"; }
+          else if (score >= 18000) { grade = "🛒 장보기 고수"; }
+          else if (score >= 9000) { grade = "🧺 동네 장보기러"; }
+          else if (score >= 3500) { grade = "🥄 시식 코너 단골"; }
           else { grade = "🌱 장보기 새싹"; }
+          document.getElementById("receiptTitle").textContent = nickname + " 님의 장보기 영수증";
           document.getElementById("gradeVal").textContent = grade;
           document.getElementById("finalScore").textContent = fmt(score);
-          document.getElementById("newBest").classList.toggle("on", isBest && score > 0);
-          document.getElementById("rCaught").textContent = caught + "개";
-          document.getElementById("rSaved").textContent = (hasRangePrice || hasUnknownPrice ? "약 " : "") + fmt(saved) + "원" + (hasUnknownPrice ? " + 점포별 상이" : "");
-          renderReceiptLists();
+          document.getElementById("newBest").classList.toggle("on", isBest);
+          document.getElementById("rTotal").textContent = fmt(score) + "원";
+          document.getElementById("rCaught").textContent = caught + "개 / " + missedCount + "개";
           document.getElementById("rCombo").textContent = bestCombo + "연속";
-          document.getElementById("rSpent").textContent = badCaught ? fmt(spent) + "원 (" + badCaught + "개)" : "0원";
+          document.getElementById("rPenalty").textContent = penaltyApplied ? "−" + fmt(penaltyApplied) + "원" : "0원";
           var bonusParts = [];
+          if (usedShareBonus) bonusParts.push("공유 보너스 사용");
           if (couponsCaught) bonusParts.push("황금쿠폰 " + couponsCaught + "개");
           if (timeCaught) bonusParts.push("시간 +" + timeCaught * 3 + "초");
           document.getElementById("rBonus").textContent = bonusParts.length ? bonusParts.join(" · ") : "없음";
-          var bestLine = document.getElementById("bestLine");
-          bestLine.hidden = bestScore <= 0;
-          document.getElementById("bestVal").textContent = fmt(bestScore);
+          document.getElementById("rRecordSaved").textContent =
+            savedOk ? "이 기기에 저장했어요" : "저장에 실패했어요";
+          var myBest = personalBest(records, nickname);
+          document.getElementById("rPersonalBest").textContent = myBest === null ? "-" : fmt(myBest) + "원";
+          renderReceiptLists();
+          var myRank = renderRankings(records);
+          document.getElementById("rMyRank").textContent = myRank > 0 ? myRank + "위" : "-";
+          refreshStartInfo();
           // let the last particles settle briefly before the receipt
-          setTimeout(function () { if (state === "over") overOverlay.hidden = false; }, 650);
+          setTimeout(function () {
+            if (state !== "over") return;
+            overOverlay.hidden = false;
+            var card = overOverlay.querySelector(".card");
+            if (card) card.scrollTop = 0;
+          }, 650);
         }
 
         function pauseGame() {
           if (state !== "playing") return;
           state = "paused";
+          couponOverlay.hidden = true;
           pauseOverlay.hidden = false;
         }
         function resumeGame() {
           if (state !== "paused") return;
           ensureAudio();
           pauseOverlay.hidden = true;
+          if (couponPauseLeft > 0) couponOverlay.hidden = false;
           state = "playing";
           stage.focus({ preventScroll: true });
           startLoop();
         }
 
+        function goHome() {
+          state = "idle";
+          overOverlay.hidden = true;
+          pauseOverlay.hidden = true;
+          pauseBtn.disabled = true;
+          resetGame(false);
+          refreshStartInfo();
+          startOverlay.hidden = false;
+          draw();
+        }
         document.getElementById("startBtn").addEventListener("click", startGame);
         document.getElementById("againBtn").addEventListener("click", startGame);
         document.getElementById("resumeBtn").addEventListener("click", resumeGame);
         pauseBtn.addEventListener("click", pauseGame);
-        document.getElementById("quitBtn").addEventListener("click", function () {
-          state = "idle";
-          pauseOverlay.hidden = true;
-          pauseBtn.disabled = true;
-          resetGame();
-          startOverlay.hidden = false;
-          draw();
+        document.getElementById("quitBtn").addEventListener("click", goHome);
+        document.getElementById("homeBtn").addEventListener("click", goHome);
+        document.getElementById("shareBtn").addEventListener("click", function () {
+          shareForBonus(document.getElementById("shareMsg"));
         });
-        document.getElementById("changeDiffBtn").addEventListener("click", function () {
-          state = "idle";
-          overOverlay.hidden = true;
-          resetGame();
-          startOverlay.hidden = false;
-          draw();
+        document.getElementById("shareBtn2").addEventListener("click", function () {
+          shareForBonus(document.getElementById("shareMsg2"));
         });
-
-        var diffBtns = document.querySelectorAll(".diff button");
-        diffBtns.forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            diffKey = btn.getAttribute("data-diff");
-            diffBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
-            ensureAudio();
-            tone(660, 0.08, "triangle", 0.1);
-            resetGame();
-            draw();
-          });
+        nickInput.addEventListener("input", function () {
+          var v = nickInput.value.trim();
+          if (Array.from(v).length <= 12) lsSet(LS_NICK, v);
+          nickInput.classList.remove("invalid");
+          nickError.classList.remove("on");
+          refreshStartInfo();
+        });
+        nickInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); startGame(); }
         });
 
         document.addEventListener("visibilitychange", function () {
@@ -965,7 +1334,7 @@
         /* ---------- input ---------- */
         function pointerToX(e) {
           var rect = canvas.getBoundingClientRect();
-          return clamp(e.clientX - rect.left, basketMargin(), W - basketMargin());
+          return clamp(e.clientX - rect.left, basketMinX(), basketMaxX());
         }
         canvas.addEventListener("pointerdown", function (e) {
           if (state === "playing" || state === "countdown") {
@@ -977,6 +1346,7 @@
           if (state === "playing" || state === "countdown") basket.targetX = pointerToX(e);
         });
         window.addEventListener("keydown", function (e) {
+          if (document.activeElement === nickInput) return;
           if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { keys.left = true; if (state === "playing") e.preventDefault(); }
           if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { keys.right = true; if (state === "playing") e.preventDefault(); }
           if ((e.key === "p" || e.key === "P" || e.key === "Escape")) {
@@ -992,44 +1362,45 @@
           if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
         });
 
-        /* ---------- spawning ---------- */
+        /* ---------- spawning ----------
+           스폰 간격 max(430, 820-경과초*13)ms, 낙하 150~220+경과*4.5px/s.
+           8번째 스폰마다 보너스 교대(황금쿠폰→시간+3초), 함정은 경과 3초 후
+           비보너스 스폰의 20%. */
         function spawnItem() {
-          var d = DIFFS[diffKey];
-          var ramp = clamp(elapsed / totalTime, 0, 1);
-          var roll = Math.random();
-          var type, data, product = null;
-          if (elapsed > 6 && roll < 0.025) {
-            type = "coupon"; data = ["황금쿠폰", "🎟️", 0];
-          } else if (elapsed > 6 && roll < 0.05) {
-            type = "time"; data = ["시간 보너스", "⏰", 0];
-          } else if (roll < (elapsed > 6 ? 0.05 : 0) + d.bad + ramp * 0.08) {
-            type = "bad"; data = BAD[Math.floor(Math.random() * BAD.length)];
+          spawnCount++;
+          var type, product = null, bad = null, name, emoji, price = 0;
+          if (spawnCount % 8 === 0) {
+            type = bonusFlip ? "time" : "coupon";
+            bonusFlip = !bonusFlip;
+            name = type === "coupon" ? "황금쿠폰" : "시간 보너스";
+            emoji = type === "coupon" ? "🎟️" : "⏰";
+          } else if (elapsed >= 3 && Math.random() < 0.20) {
+            type = "bad";
+            bad = BAD[Math.floor(Math.random() * BAD.length)];
+            name = bad.name; emoji = bad.emoji; price = bad.price;
           } else {
             type = "good";
             var idx = Math.floor(Math.random() * PRODUCTS.length);
             if (idx === lastProductIdx) idx = (idx + 1 + Math.floor(Math.random() * (PRODUCTS.length - 1))) % PRODUCTS.length;
             lastProductIdx = idx;
             product = PRODUCTS[idx];
-            data = [product.name, product.emoji, product.price];
+            name = product.name; emoji = product.emoji; price = product.price;
           }
           var size = itemSize();
-          var margin = type === "good" ? clamp(W * 0.22, 82, 94) : 40;
+          var margin = (type === "good" || type === "bad") ? clamp(W * 0.22, 82, 94) : 40;
           items.push({
             type: type,
-            name: data[0], emoji: data[1], price: data[2],
-            product: product,
+            name: name, emoji: emoji, price: price,
+            product: product, bad: bad,
             x: rand(margin, W - margin),
             y: -size,
-            vy: H * rand(0.30, 0.40) * d.speed * (1 + ramp * 0.55),
+            vy: rand(150, 220) + elapsed * 4.5,
             sway: rand(0, Math.PI * 2),
             swayAmp: rand(6, 22),
             rot: rand(-0.16, 0.16),
             size: size * rand(0.92, 1.1)
           });
         }
-
-        function comboMultiplier() { return combo >= 10 ? 3 : combo >= 5 ? 2 : 1; }
-        function multiplier() { return comboMultiplier() * (goldenLeft > 0 ? 2 : 1); }
 
         function addFloater(x, y, text, color, big) {
           floaters.push({ x: x, y: y, text: text, color: color, life: 1, big: !!big });
@@ -1048,23 +1419,22 @@
         }
 
         function catchItem(it) {
-          var d = DIFFS[diffKey];
           basket.squash = 1;
           if (it.type === "good") {
+            // 콤보는 점수 가산 없이 최대 콤보 기록만 남긴다
             combo++;
             bestCombo = Math.max(bestCombo, combo);
             caught++;
-            saved += it.price;
-            if (it.product && it.product.priceLabel.indexOf("~") >= 0) hasRangePrice = true;
-            if (it.product && it.product.price === 0) hasUnknownPrice = true;
-            recordProduct(caughtMap, it.product);
-            var pts = Math.round((120 + Math.min(it.product && it.product.scorePrice ? it.product.scorePrice : it.price, 12000) / 25) * multiplier() * d.scoreMul / 10) * 10;
-            score += pts;
-            addFloater(it.x, basketTop() - 14, "+" + pts, goldenLeft > 0 ? "#c47f00" : "#0d9455", multiplier() > 1);
+            var amount = it.product.saved * (goldenLeft > 0 ? 2 : 1);
+            score += amount;
+            grossSaved += amount;
+            recordProduct(caughtMap, it.product, amount);
+            addFloater(it.x, basketTop() - 14, "+" + fmt(amount) + "원",
+              goldenLeft > 0 ? "#c47f00" : "#0d9455", goldenLeft > 0);
             if (combo > 0 && combo % 10 === 0) {
               addFloater(basket.x, basketTop() - 58, combo + "연속!", "#e8a100", true);
               setReaction("wow", "gayo", combo + "연속이에요!", 1300);
-            } else if (it.product && (it.product.cat === "델리" || it.product.cat === "마트델리")) {
+            } else if (it.product.cat === "델리" || it.product.cat === "마트델리") {
               setReaction("good", "gayo", it.product.cat === "마트델리" ? "마트 델리 체크!" : "델리 체크했어요!", 950);
             } else if (combo % 3 === 0) {
               setReaction("good", "gayo", "체크했어요!", 850);
@@ -1075,14 +1445,17 @@
             sndCatch();
           } else if (it.type === "coupon") {
             couponsCaught++;
-            goldenLeft = GOLDEN_SECONDS;
-            addFloater(it.x, basketTop() - 14, "황금쿠폰! 점수 ×2", "#c47f00", true);
+            goldenLeft += GOLDEN_SECONDS; // 중첩 시 연장
+            couponPauseLeft = 1.5; // 쿠폰 오버레이 동안 게임 일시정지
+            couponOverlay.hidden = false;
+            addFloater(it.x, basketTop() - 14, "황금쿠폰! 아낀 돈 ×2", "#c47f00", true);
             burst(it.x, basketTop() + 6, ["#ffc531", "#ffe08a", "#ffffff"], 22);
             setReaction("wow", "mayo", "황금 쿠폰이다!", 1300);
             sndCoupon();
           } else if (it.type === "time") {
             timeCaught++;
-            timeLeft = Math.min(totalTime + 6, timeLeft + 3);
+            timeLeft += 3;
+            totalTime += 3;
             addFloater(it.x, basketTop() - 14, "+3초", "#1c7ed6", true);
             burst(it.x, basketTop() + 6, ["#4dabf7", "#a5d8ff", "#ffffff"], 18);
             setReaction("wow", "gayo", "시간 벌었어요!", 1200);
@@ -1090,9 +1463,11 @@
           } else {
             combo = 0;
             badCaught++;
-            spent += it.price;
-            score = Math.max(0, score - 300);
-            addFloater(it.x, basketTop() - 14, "−300 비싸요!", "#e5484d", true);
+            recordBad(it.bad);
+            var applied = Math.min(it.bad.penalty, score); // 0원 아래로는 안 감
+            score -= applied;
+            penaltyApplied += applied;
+            addFloater(it.x, basketTop() - 14, "−" + fmt(it.bad.penalty) + "원 비싸요!", "#e5484d", true);
             burst(it.x, basketTop() + 6, ["#e5484d", "#f2a3a5", "#ffffff"], 12);
             if (!reducedMotion) shake = 9;
             flashRed = 0.35;
@@ -1105,11 +1480,17 @@
         /* ---------- update ---------- */
         var lastWholeSec = -1;
         function update(dt) {
+          // 황금쿠폰 오버레이 1.5초 동안은 시간·낙하·카트까지 전부 멈춘다
+          if (state === "playing" && couponPauseLeft > 0) {
+            couponPauseLeft -= dt;
+            if (couponPauseLeft <= 0) { couponPauseLeft = 0; couponOverlay.hidden = true; }
+            return;
+          }
           // basket movement
           var keySpeed = W * 1.5;
           if (keys.left) basket.targetX -= keySpeed * dt;
           if (keys.right) basket.targetX += keySpeed * dt;
-          basket.targetX = clamp(basket.targetX, basketMargin(), W - basketMargin());
+          basket.targetX = clamp(basket.targetX, basketMinX(), basketMaxX());
           var prevX = basket.x;
           basket.x += (basket.targetX - basket.x) * Math.min(1, dt * 16);
           basket.vx = dt > 0 ? (basket.x - prevX) / dt : 0;
@@ -1144,13 +1525,10 @@
             return;
           }
 
-          var d = DIFFS[diffKey];
-          var ramp = clamp(elapsed / totalTime, 0, 1);
           spawnTimer -= dt;
           if (spawnTimer <= 0) {
             spawnItem();
-            if (ramp > 0.55 && Math.random() < 0.35) spawnItem();
-            spawnTimer = rand(0.62, 0.95) * d.spawn * (1 - ramp * 0.38);
+            spawnTimer = Math.max(430, 820 - elapsed * 13) / 1000;
           }
 
           var bw = basketW(), top = basketTop();
@@ -1165,11 +1543,17 @@
               catchItem(it);
             } else if (it.y > H + it.size) {
               items.splice(i, 1);
-              if (it.type === "good") { missedCount++; recordProduct(missedMap, it.product); }
-              if (it.type === "good" && combo >= 3) {
-                addFloater(clamp(ix, 60, W - 60), H - 96, "놓쳤다…", "#7a8a7f", false);
+              if (it.type === "good") {
+                missedCount++;
+                recordProduct(missedMap, it.product, it.product.saved);
+                combo = 0;
+                addFloater(clamp(ix, 60, W - 60), H - 96, "MISS!", "#7a8a7f", true);
+                updateHud();
+              } else if (it.type === "bad") {
+                // 함정을 흘려보내면 GOOD! 콤보는 그대로 유지
+                addFloater(clamp(ix, 60, W - 60), H - 96, "GOOD!", "#0d9455", true);
               }
-              if (it.type === "good") { combo = 0; updateHud(); }
+              // 보너스를 놓쳐도 콤보는 유지된다
             }
           }
           updateHud();
@@ -1204,9 +1588,6 @@
           timeBar.classList.toggle("low", t <= 5 && state === "playing");
           if (force || hudCache.combo !== combo) {
             comboVal.textContent = combo;
-            var m = comboMultiplier();
-            multBadge.textContent = "×" + m;
-            multBadge.classList.toggle("on", m > 1);
             hudCache.combo = combo;
           }
           var g = Math.ceil(goldenLeft);
@@ -1218,8 +1599,7 @@
         }
 
         /* ---------- drawing ---------- */
-        function drawProductCard(it, x) {
-          var pr = it.product;
+        function drawItemCard(it, x, card) {
           var w = clamp(W * 0.4, 134, 158), h = 74;
           ctx.save();
           ctx.translate(x, it.y);
@@ -1227,28 +1607,27 @@
           ctx.shadowColor = "rgba(11,80,52,0.22)";
           ctx.shadowBlur = 12;
           ctx.shadowOffsetY = 5;
-          var isDeli = pr.cat === "마트델리";
-          ctx.fillStyle = isDeli ? "#fff3e2" : "#fffdf6";
+          ctx.fillStyle = card.bg;
           roundRect(ctx, -w / 2, -h / 2, w, h, 13);
           ctx.fill();
           ctx.shadowColor = "transparent";
-          ctx.strokeStyle = isDeli ? "rgba(232,89,12,0.65)" : "rgba(14,159,110,0.4)";
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = card.border;
+          ctx.lineWidth = 3;
           ctx.stroke();
           // emoji
-          ctx.fillStyle = isDeli ? "rgba(232,89,12,0.16)" : "rgba(20,184,106,0.12)";
+          ctx.fillStyle = card.emoBg;
           ctx.beginPath(); ctx.arc(-w / 2 + 24, 0, 19, 0, Math.PI * 2); ctx.fill();
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.font = "27px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
-          ctx.fillText(pr.emoji, -w / 2 + 24, 1);
+          ctx.fillText(card.emoji, -w / 2 + 24, 1);
           // texts
           var tx = -w / 2 + 48, maxW = w - 56;
           ctx.textAlign = "left";
           ctx.fillStyle = "#17301f";
           ctx.font = "800 12.5px 'Pretendard Variable',Pretendard,sans-serif";
           var lines = [], cur = "";
-          pr.name.split(" ").forEach(function (word) {
+          card.name.split(" ").forEach(function (word) {
             var next = cur ? cur + " " + word : word;
             if (cur && ctx.measureText(next).width > maxW) { lines.push(cur); cur = word; }
             else cur = next;
@@ -1261,33 +1640,61 @@
             if (t !== line) t = t.slice(0, -1) + "…";
             ctx.fillText(t, tx, lines.length > 1 ? -25 + li * 15 : -18);
           });
-          ctx.fillStyle = isDeli ? "#d9480f" : "#0d9455";
+          ctx.fillStyle = card.line2Color;
           ctx.font = "900 13px 'Pretendard Variable',Pretendard,sans-serif";
-          ctx.fillText(pr.priceLabel, tx, 7);
-          var storeText = pr.stores.length > 2 ? pr.stores[0] + " 외 " + (pr.stores.length - 1) + "곳" : pr.stores.join("·");
+          var line2 = card.line2;
+          while (line2.length > 2 && ctx.measureText(line2).width > maxW) line2 = line2.slice(0, -1);
+          ctx.fillText(line2, tx, 7);
+          var line3 = card.line3;
           ctx.fillStyle = "#5c6f62";
           ctx.font = "700 10.5px 'Pretendard Variable',Pretendard,sans-serif";
-          while (storeText.length > 2 && ctx.measureText(storeText).width > maxW) storeText = storeText.slice(0, -1);
-          ctx.fillText(storeText, tx, 23);
-          // category chip
+          while (line3.length > 2 && ctx.measureText(line3).width > maxW) line3 = line3.slice(0, -1);
+          ctx.fillText(line3, tx, 23);
+          // saved / penalty chip
           ctx.font = "800 10px 'Pretendard Variable',Pretendard,sans-serif";
-          var cw = ctx.measureText(pr.cat).width + 13;
+          var cw = ctx.measureText(card.chip).width + 13;
           ctx.save();
           ctx.translate(w / 2 - cw / 2 - 4, -h / 2 - 2);
           ctx.rotate(0.1);
-          ctx.fillStyle = CAT_COLORS[pr.cat] || "#14b86a";
+          ctx.fillStyle = card.chipBg;
           roundRect(ctx, -cw / 2, -9, cw, 18, 6);
           ctx.fill();
           ctx.fillStyle = "#ffffff";
           ctx.textAlign = "center";
-          ctx.fillText(pr.cat, 0, 0.5);
+          ctx.fillText(card.chip, 0, 0.5);
           ctx.restore();
           ctx.restore();
+        }
+        function drawProductCard(it, x) {
+          var pr = it.product;
+          var isDeli = pr.cat === "마트델리";
+          var amount = pr.saved * (goldenLeft > 0 ? 2 : 1);
+          drawItemCard(it, x, {
+            emoji: pr.emoji, name: pr.name,
+            line2: pr.priceLabel, line2Color: isDeli ? "#d9480f" : "#0d9455",
+            line3: pr.stores.length > 2 ? pr.stores[0] + " 외 " + (pr.stores.length - 1) + "곳" : pr.stores.join("·"),
+            chip: "+" + fmt(amount) + "원", chipBg: goldenLeft > 0 ? "#e8a100" : "#14b86a",
+            border: "rgba(20,184,106,0.9)", // 초록 테두리 = 담기
+            bg: isDeli ? "#fff3e2" : "#fffdf6",
+            emoBg: isDeli ? "rgba(232,89,12,0.16)" : "rgba(20,184,106,0.12)"
+          });
+        }
+        function drawTrapCard(it, x) {
+          drawItemCard(it, x, {
+            emoji: it.bad.emoji, name: it.bad.name,
+            line2: fmt(it.bad.price) + "원", line2Color: "#e5484d",
+            line3: "빨간 테두리 · 피하세요",
+            chip: "−" + fmt(it.bad.penalty) + "원", chipBg: "#e5484d",
+            border: "rgba(229,72,77,0.95)", // 빨간 테두리 = 함정
+            bg: "#fff5f5",
+            emoBg: "rgba(229,72,77,0.13)"
+          });
         }
 
         function drawItem(it) {
           var x = it.drawX != null ? it.drawX : it.x;
           if (it.type === "good" && it.product) { drawProductCard(it, x); return; }
+          if (it.type === "bad" && it.bad) { drawTrapCard(it, x); return; }
           ctx.save();
           ctx.translate(x, it.y);
           ctx.rotate(it.rot + Math.sin(it.sway) * 0.08);
@@ -1799,10 +2206,13 @@
           window.addEventListener("resize", resize);
         }
         resize();
-        resetGame();
+        nickInput.value = lsGet(LS_NICK) || "";
+        resetGame(false);
+        refreshStartInfo();
         draw();
       })();
     </script>
   </body>
 </html>
+
 
