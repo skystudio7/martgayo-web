@@ -41,61 +41,61 @@
         -webkit-tap-highlight-color: transparent;
       }
       button { font-family: inherit; cursor: pointer; min-height: 2.5rem; }
-      .wrap { max-width: 980px; margin: 0 auto; padding: 14px 14px 18px; }
+      .wrap { max-width: 980px; margin: 0 auto; padding: 16px 16px 20px; }
 
       /* ---------- HUD ---------- */
       .hud {
         display: grid;
         grid-template-columns: 1fr auto 1fr;
         align-items: center;
-        gap: 10px;
-        margin-bottom: 10px;
+        gap: 12px;
+        margin-bottom: 12px;
       }
       .hud-box {
         position: relative;
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 16px;
-        padding: 8px 14px;
-        min-height: 58px;
+        padding: 10px 16px;
+        min-height: 64px;
         display: flex;
         flex-direction: column;
         justify-content: center;
       }
       .hud-box.right { align-items: flex-end; text-align: right; }
-      .hud-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); white-space: nowrap; }
-      .hud-value { font-size: 24px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
-      .hud-value .unit { font-size: 13px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+      .hud-label { font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); white-space: nowrap; }
+      .hud-value { font-size: 27px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .hud-value .unit { font-size: 14.5px; font-weight: 700; color: var(--muted); margin-left: 2px; }
       .golden-badge {
         display: none;
         position: absolute; top: -9px; left: 8px; z-index: 2;
         background: #e8a100;
         color: #fff;
-        font-size: 11px; font-weight: 800;
+        font-size: 12px; font-weight: 800;
         border-radius: 999px;
-        padding: 2px 8px;
+        padding: 3px 9px;
         white-space: nowrap;
         transform: rotate(-2deg);
       }
       .golden-badge.on { display: inline-block; }
-      .hud-mid { display: flex; align-items: center; gap: 8px; }
+      .hud-mid { display: flex; align-items: center; gap: 10px; }
       .time-pill {
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 16px;
-        padding: 8px 14px;
-        min-height: 58px;
+        padding: 10px 16px;
+        min-height: 64px;
         display: flex; flex-direction: column; justify-content: center; align-items: center;
         min-width: 118px;
       }
-      .time-num { font-size: 24px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+      .time-num { font-size: 27px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
       .time-num.low { color: var(--red); animation: pulse 0.6s ease-in-out infinite alternate; }
       @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.12); } }
-      .time-bar { width: 90px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 3px; }
+      .time-bar { width: 96px; height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 3px; }
       .time-bar > div { height: 100%; width: 100%; border-radius: 999px; background: var(--green); transition: width 0.2s linear; }
       .time-bar > div.low { background: var(--red); }
       .icon-btn {
-        width: 44px; height: 44px; min-height: 44px;
+        width: 48px; height: 48px; min-height: 48px;
         border-radius: 14px;
         border: 1px solid var(--line);
         background: var(--surface);
@@ -103,7 +103,7 @@
         display: grid; place-items: center;
         padding: 0;
       }
-      .icon-btn svg { width: 20px; height: 20px; }
+      .icon-btn svg { width: 22px; height: 22px; }
       .icon-btn:disabled { opacity: 0.35; cursor: default; }
 
       /* ---------- Stage ---------- */
@@ -128,9 +128,9 @@
       .hint {
         text-align: center;
         color: var(--muted);
-        font-size: 13px;
+        font-size: 14.5px;
         font-weight: 600;
-        margin: 10px 0 0;
+        margin: 12px 0 0;
       }
       .hint kbd {
         font-family: inherit;
@@ -138,41 +138,46 @@
         border: 1px solid var(--line);
         border-bottom-width: 2px;
         border-radius: 6px;
-        padding: 0 6px;
-        font-size: 12px;
+        padding: 1px 7px;
+        font-size: 13px;
       }
       /* Ranking always fixed below the game card (outside the stage),
          so it never overlaps the cart area during play. */
       .rank-panel {
-        margin-top: 10px;
+        margin-top: 12px;
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 18px;
-        padding: 8px 14px 6px;
+        padding: 12px 16px 10px;
         box-shadow: var(--shadow);
       }
       .rank-panel-head {
-        display: flex; align-items: baseline; gap: 7px; text-align: left;
-        margin-bottom: 4px;
+        display: flex; align-items: baseline; gap: 8px; text-align: left;
+        margin-bottom: 5px;
       }
-      .rank-panel-head h2 { margin: 0; font-size: 15px; font-weight: 900; }
-      .rank-panel-head .cnt { font-size: 12px; font-weight: 800; color: var(--muted); }
+      .rank-panel-head h2 { margin: 0; font-size: 17px; font-weight: 900; }
+      .rank-panel-head .cnt { font-size: 13px; font-weight: 800; color: var(--muted); }
+      .rank-panel-head .rank-scope { font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
       .rank-panel-head .my-rank {
-        margin-left: auto; font-size: 12.5px; font-weight: 900;
+        margin-left: auto; font-size: 14px; font-weight: 900;
         color: var(--green-dark); white-space: nowrap;
       }
-      .rank-panel .rank-note { margin: 0 0 4px; }
+      .rank-panel .rank-note { margin: 0 0 6px; }
+      /* Show about 3 rows; the rest of the top 10 scrolls inside. */
       .rank-panel .rank-list {
-        display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px;
+        display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px;
+        max-height: 104px; overflow-y: auto;
+        overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin; padding-right: 4px;
       }
-      .rank-panel .rank-row { padding: 2px; gap: 6px; font-size: 12.5px; }
-      .rank-panel .rank-row .rank-no { width: 19px; height: 19px; font-size: 11.5px; border-radius: 7px; }
+      .rank-panel .rank-row { padding: 4px 2px; gap: 7px; font-size: 14px; }
+      .rank-panel .rank-row .rank-no { width: 23px; height: 23px; font-size: 12.5px; border-radius: 8px; }
       .rank-panel .rank-row .rank-name { min-width: 0; }
       .rank-panel .plist-empty { grid-column: 1 / -1; }
       @media (max-width: 560px) {
-        .rank-panel { padding: 8px 12px 6px; border-radius: 16px; }
-        .hint { margin-top: 7px; }
-        .rank-panel .rank-list { column-gap: 12px; }
+        .rank-panel { padding: 10px 14px 8px; border-radius: 16px; margin-top: 9px; }
+        .hint { margin-top: 8px; }
+        .rank-panel .rank-list { column-gap: 14px; max-height: 100px; }
       }
 
       /* ---------- Overlays ---------- */
@@ -190,34 +195,34 @@
         background: var(--surface);
         color: var(--ink);
         border-radius: 22px;
-        padding: 26px 26px 22px;
+        padding: 30px 30px 26px;
         width: min(430px, 100%);
         max-height: 100%;
         overflow-y: auto;
         text-align: center;
         box-shadow: 0 24px 60px rgba(0,0,0,0.3);
       }
-      .card h1 { margin: 0 0 6px; font-size: 30px; font-weight: 900; letter-spacing: -0.02em; }
+      .card h1 { margin: 0 0 8px; font-size: 33px; font-weight: 900; letter-spacing: -0.02em; }
       .card h1 .accent { color: var(--green); }
-      .card .sub { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; line-height: 1.55; font-weight: 500; }
-      .start-head { display: flex; align-items: center; gap: 6px; text-align: left; margin-bottom: 16px; }
+      .card .sub { margin: 0 0 20px; color: var(--muted); font-size: 16px; line-height: 1.6; font-weight: 500; }
+      .start-head { display: flex; align-items: center; gap: 8px; text-align: left; margin-bottom: 18px; }
       .start-head .titles { flex: 1; min-width: 0; }
       .start-head .sub { margin: 0; }
       .duo-scene { flex: none; width: 132px; height: auto; animation: duoBob 1.6s ease-in-out infinite alternate; }
       @keyframes duoBob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
-      .rules { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; text-align: left; }
+      .rules { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; text-align: left; }
       .rule {
-        display: flex; align-items: center; gap: 11px;
+        display: flex; align-items: center; gap: 12px;
         background: var(--bg);
-        border-radius: 14px;
-        padding: 10px 13px;
-        font-size: 14px; font-weight: 600; line-height: 1.4;
+        border-radius: 15px;
+        padding: 12px 15px;
+        font-size: 15.5px; font-weight: 600; line-height: 1.45;
       }
       .rule .tag {
         flex: none;
-        font-size: 11.5px; font-weight: 800;
-        border-radius: 7px;
-        padding: 3px 8px;
+        font-size: 12.5px; font-weight: 800;
+        border-radius: 8px;
+        padding: 4px 9px;
         color: #fff;
         transform: rotate(-3deg);
       }
@@ -237,8 +242,8 @@
         border-radius: 16px;
         background: var(--green);
         color: #fff;
-        font-size: 18px; font-weight: 800;
-        padding: 15px;
+        font-size: 20px; font-weight: 800;
+        padding: 17px;
         box-shadow: 0 8px 20px rgba(20,184,106,0.4);
         transition: transform 0.08s ease, background 0.15s ease;
       }
@@ -249,11 +254,11 @@
         border: none;
         background: transparent;
         color: var(--muted);
-        font-size: 14px; font-weight: 700;
-        padding: 10px;
-        margin-top: 4px;
+        font-size: 15.5px; font-weight: 700;
+        padding: 12px;
+        margin-top: 6px;
       }
-      .best-line { margin: 12px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+      .best-line { margin: 14px 0 0; font-size: 14.5px; font-weight: 700; color: var(--muted); }
       .best-line b { color: var(--ink); font-variant-numeric: tabular-nums; }
 
       /* Start card only: keep the whole card (incl. start/share buttons)
@@ -261,61 +266,61 @@
          compression kept and tightened for nickname/share rows).
          Pause/result cards keep their spacing. */
       #startOverlay { padding: 12px; }
-      #startOverlay .card { padding: 14px 18px 12px; overflow: hidden; }
-      #startOverlay .start-head { margin-bottom: 6px; }
-      #startOverlay .start-head h1 { margin-bottom: 3px; font-size: 25px; }
-      #startOverlay .start-head .sub { line-height: 1.35; font-size: 12.5px; }
+      #startOverlay .card { padding: 18px 22px 16px; overflow: hidden; }
+      #startOverlay .start-head { margin-bottom: 10px; }
+      #startOverlay .start-head h1 { margin-bottom: 5px; font-size: 28px; }
+      #startOverlay .start-head .sub { line-height: 1.45; font-size: 14px; }
       #startOverlay .rules {
-        display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
       }
       #startOverlay .rule {
-        flex-direction: column; align-items: flex-start; gap: 2px;
-        padding: 6px 9px; font-size: 12px; line-height: 1.3;
+        flex-direction: column; align-items: flex-start; gap: 4px;
+        padding: 9px 12px; font-size: 13.5px; line-height: 1.4;
       }
-      #startOverlay .rule .tag { font-size: 10.5px; padding: 2px 6px; }
+      #startOverlay .rule .tag { font-size: 11.5px; padding: 3px 8px; }
       #startOverlay .rule-top {
         display: flex; align-items: center; justify-content: space-between; width: 100%;
       }
-      #startOverlay .rule .pts { margin-left: 0; font-size: 12px; }
-      #startOverlay .big-btn { padding: 11px; font-size: 17px; }
+      #startOverlay .rule .pts { margin-left: 0; font-size: 13.5px; }
+      #startOverlay .big-btn { padding: 14px; font-size: 19px; }
 
-      .intro-talk { display: flex; flex-direction: column; gap: 4px; margin-bottom: 7px; text-align: left; }
+      .intro-talk { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; text-align: left; }
       .talk {
-        font-size: 12px; font-weight: 600; line-height: 1.35;
-        border-radius: 12px; padding: 5px 10px; background: var(--bg);
+        font-size: 13.5px; font-weight: 600; line-height: 1.45;
+        border-radius: 13px; padding: 8px 13px; background: var(--bg);
       }
       .talk b { font-weight: 900; margin-right: 5px; }
       .talk.mayo b { color: #c23b31; }
       .talk.gayo b { color: var(--green-dark); }
       .nick-row {
         display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-        text-align: left; margin-bottom: 4px;
+        text-align: left; margin-bottom: 6px;
       }
-      .nick-row label { font-size: 13px; font-weight: 800; }
-      .nick-best { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+      .nick-row label { font-size: 14.5px; font-weight: 800; }
+      .nick-best { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
       .nick-best b { color: var(--ink); font-variant-numeric: tabular-nums; }
       .nick-input {
-        width: 100%; font: inherit; font-size: 16px; font-weight: 700;
+        width: 100%; font: inherit; font-size: 17.5px; font-weight: 700;
         color: var(--ink); background: var(--bg);
         border: 2px solid var(--line); border-radius: 13px;
-        padding: 7px 13px; margin-bottom: 7px; outline: none;
+        padding: 10px 15px; margin-bottom: 10px; outline: none;
       }
       .nick-input:focus { border-color: var(--green); }
       .nick-input.invalid { border-color: var(--red); }
-      .nick-error { display: none; margin: -4px 0 8px; font-size: 12.5px; font-weight: 700; color: var(--red); text-align: left; }
+      .nick-error { display: none; margin: -5px 0 10px; font-size: 13.5px; font-weight: 700; color: var(--red); text-align: left; }
       .nick-error.on { display: block; }
       .share-banner {
-        display: none; margin: 0 0 7px; padding: 6px 11px;
+        display: none; margin: 0 0 10px; padding: 9px 13px;
         background: rgba(255,197,49,0.22); border: 1.5px solid rgba(232,161,0,0.55);
-        border-radius: 12px; font-size: 12.5px; font-weight: 800; line-height: 1.4; text-align: left;
+        border-radius: 13px; font-size: 13.5px; font-weight: 800; line-height: 1.45; text-align: left;
       }
       .share-banner.on { display: block; }
       .share-btn {
         width: 100%; border: 2px solid rgba(20,184,106,0.5); background: transparent;
         color: var(--green-dark); border-radius: 14px;
-        font-size: 14.5px; font-weight: 800; padding: 8px; margin-top: 6px;
+        font-size: 16px; font-weight: 800; padding: 11px; margin-top: 9px;
       }
-      .share-msg { display: none; margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: var(--green-dark); line-height: 1.45; }
+      .share-msg { display: none; margin: 10px 0 0; font-size: 13.5px; font-weight: 700; color: var(--green-dark); line-height: 1.45; }
       .share-msg.on { display: block; }
       .coupon-overlay {
         position: absolute; inset: 0; z-index: 4;
@@ -325,54 +330,54 @@
       .coupon-overlay[hidden] { display: none; }
       .coupon-card {
         background: #fff3cf; color: #6b4500; border: 3px solid #e8a100;
-        border-radius: 22px; padding: 20px 30px; text-align: center;
+        border-radius: 22px; padding: 24px 34px; text-align: center;
         box-shadow: 0 18px 44px rgba(0,0,0,0.3); transform: rotate(-2deg);
       }
-      .coupon-card .coupon-emo { font-size: 44px; line-height: 1.1; }
-      .coupon-card .coupon-title { font-size: 26px; font-weight: 900; }
-      .coupon-card .coupon-sub { font-size: 14px; font-weight: 800; margin-top: 3px; }
-      .receipt-title { margin: 0 0 2px; font-size: 17px; font-weight: 900; word-break: keep-all; }
-      .rank-note { font-size: 11.5px; font-weight: 700; color: var(--muted); margin: 2px 0 6px; text-align: left; }
+      .coupon-card .coupon-emo { font-size: 50px; line-height: 1.1; }
+      .coupon-card .coupon-title { font-size: 29px; font-weight: 900; }
+      .coupon-card .coupon-sub { font-size: 15.5px; font-weight: 800; margin-top: 5px; }
+      .receipt-title { margin: 0 0 4px; font-size: 19px; font-weight: 900; word-break: keep-all; }
+      .rank-note { font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 2px 0 6px; text-align: left; }
       .rank-list { text-align: left; }
       .rank-row {
         display: flex; align-items: center; gap: 9px;
-        padding: 6px 2px; border-bottom: 1px solid var(--line); font-size: 13.5px;
+        padding: 8px 2px; border-bottom: 1px solid var(--line); font-size: 15px;
       }
       .rank-row:last-child { border-bottom: none; }
       .rank-row .rank-no {
-        flex: none; width: 24px; height: 24px; display: grid; place-items: center;
-        background: var(--bg); border-radius: 8px; font-weight: 900; font-size: 12.5px;
+        flex: none; width: 27px; height: 27px; display: grid; place-items: center;
+        background: var(--bg); border-radius: 9px; font-weight: 900; font-size: 13.5px;
       }
       .rank-row.me .rank-no { background: var(--yellow); color: #4a3400; }
       .rank-row .rank-name { flex: 1; min-width: 44px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .rank-row .rank-score { font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
       .rank-row.recent { flex-wrap: wrap; row-gap: 1px; }
       .rank-row.recent .rank-meta { flex-basis: 100%; order: 3; }
-      .rank-row .rank-meta { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+      .rank-row .rank-meta { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
       .prow .pmeta .minus { color: var(--red); font-weight: 800; }
       .prow .pmeta .plus { color: var(--green-dark); font-weight: 800; }
 
       /* receipt */
-      .grade { font-size: 15px; font-weight: 800; color: var(--green-dark); margin: 0 0 2px; }
-      .final-score { font-size: 46px; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-      .final-score small { font-size: 17px; font-weight: 800; color: var(--muted); }
+      .grade { font-size: 16.5px; font-weight: 800; color: var(--green-dark); margin: 0 0 2px; }
+      .final-score { font-size: 50px; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .final-score small { font-size: 18.5px; font-weight: 800; color: var(--muted); }
       .new-best {
         display: none;
         background: var(--yellow); color: #4a3400;
-        font-size: 12px; font-weight: 800;
-        border-radius: 999px; padding: 3px 11px;
-        margin: 6px auto 0; width: fit-content;
+        font-size: 13px; font-weight: 800;
+        border-radius: 999px; padding: 4px 13px;
+        margin: 8px auto 0; width: fit-content;
         transform: rotate(-2deg);
       }
       .new-best.on { display: block; }
       .receipt {
-        margin: 18px 0 16px;
+        margin: 20px 0 18px;
         border-top: 2px dashed var(--line);
         border-bottom: 2px dashed var(--line);
-        padding: 12px 2px;
-        font-size: 14px;
+        padding: 14px 2px;
+        font-size: 15.5px;
       }
-      .receipt .row { display: flex; justify-content: space-between; padding: 4.5px 0; font-weight: 600; color: var(--muted); }
+      .receipt .row { display: flex; justify-content: space-between; padding: 6px 0; font-weight: 600; color: var(--muted); }
       .receipt .row b { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
       .receipt .row b.save { color: var(--green-dark); }
       .receipt .row b.spend { color: var(--red); }
@@ -380,34 +385,34 @@
         background: rgba(20,184,106,0.13);
         border: 1.5px solid rgba(20,184,106,0.45);
         border-radius: 16px;
-        padding: 13px 15px;
-        margin: 0 0 16px;
+        padding: 16px 18px;
+        margin: 0 0 18px;
         text-align: left;
       }
       .reco[hidden] { display: none; }
-      .reco .reco-main { font-size: 18px; font-weight: 900; letter-spacing: -0.01em; }
-      .reco .reco-sub { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+      .reco .reco-main { font-size: 20px; font-weight: 900; letter-spacing: -0.01em; }
+      .reco .reco-sub { font-size: 14.5px; font-weight: 600; color: var(--muted); margin-top: 5px; line-height: 1.55; }
       .store-link { color: var(--green-dark); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
-      .plist-head { display: flex; align-items: baseline; gap: 7px; text-align: left; margin: 14px 0 6px; }
-      .plist-head h2 { margin: 0; font-size: 15.5px; font-weight: 900; }
-      .plist-head .cnt { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+      .plist-head { display: flex; align-items: baseline; gap: 8px; text-align: left; margin: 17px 0 8px; }
+      .plist-head h2 { margin: 0; font-size: 17px; font-weight: 900; }
+      .plist-head .cnt { font-size: 13.5px; font-weight: 800; color: var(--muted); }
       .plist { text-align: left; }
       .prow {
         display: flex; align-items: center; gap: 9px;
-        padding: 7px 2px;
+        padding: 9px 2px;
         border-bottom: 1px solid var(--line);
-        font-size: 13.5px;
+        font-size: 15px;
       }
       .prow:last-child { border-bottom: none; }
-      .prow .emo { flex: none; width: 30px; height: 30px; display: grid; place-items: center; background: var(--bg); border-radius: 9px; font-size: 17px; }
+      .prow .emo { flex: none; width: 34px; height: 34px; display: grid; place-items: center; background: var(--bg); border-radius: 10px; font-size: 19px; }
       .prow .pinfo { flex: 1; min-width: 0; }
       .prow .pname { font-weight: 800; line-height: 1.3; }
       .prow .pname .x { color: var(--green-dark); }
-      .prow .pmeta { font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.45; }
+      .prow .pmeta { font-size: 13px; font-weight: 600; color: var(--muted); line-height: 1.45; }
       .prow .pmeta .store-link { font-weight: 800; }
       .prow.missed { opacity: 0.75; }
-      .plist-empty { text-align: left; font-size: 13px; font-weight: 600; color: var(--muted); padding: 4px 2px 8px; }
-      .src-note { font-size: 11.5px; font-weight: 600; color: var(--muted); margin: 12px 0 14px; line-height: 1.5; }
+      .plist-empty { text-align: left; font-size: 14.5px; font-weight: 600; color: var(--muted); padding: 4px 2px 8px; }
+      .src-note { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 14px 0 16px; line-height: 1.55; }
 
       .countdown {
         position: absolute; inset: 0; z-index: 4;
@@ -421,28 +426,58 @@
       @keyframes pop { 0% { transform: scale(1.7); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 
       @media (max-width: 560px) {
-        .wrap { padding: 10px 10px 14px; }
-        .stage { height: clamp(440px, 64dvh, 600px); border-radius: 18px; }
-        .hud { grid-template-columns: 1.3fr auto 0.8fr; gap: 6px; }
-        .hud-mid { gap: 6px; }
-        .hud-value, .time-num { font-size: 19px; }
-        .hud-value .unit { font-size: 11.5px; }
-        .hud-label { font-size: 10.5px; letter-spacing: 0.02em; }
-        .hud-box { padding: 7px 10px; min-height: 52px; border-radius: 14px; }
-        .time-pill { min-width: 76px; min-height: 52px; padding: 7px 8px; border-radius: 14px; }
-        .time-bar { width: 56px; }
-        .icon-btn { width: 38px; height: 38px; min-height: 38px; border-radius: 12px; }
-        .card { padding: 22px 18px 18px; }
-        #startOverlay { padding: 10px; }
-        #startOverlay .card { padding: 12px 15px 11px; }
-        #startOverlay .start-head h1 { font-size: 23px; }
-        .card h1 { font-size: 26px; }
-        .start-head h1 { font-size: 24px; }
-        .start-head .sub { font-size: 13.5px; }
-        .duo-scene { width: 108px; }
-        .final-score { font-size: 40px; }
+        .wrap { padding: 11px 11px 6px; }
+        /* Taller stage (ranking scroll freed the height) so the larger
+           start-card type still fits without clipping the buttons. */
+        .stage { height: clamp(450px, 68dvh, 620px); border-radius: 19px; }
+        .hud { grid-template-columns: 1.3fr auto 0.8fr; gap: 7px; margin-bottom: 9px; }
+        .hud-mid { gap: 7px; }
+        .hud-value, .time-num { font-size: 21.5px; }
+        .hud-value .unit { font-size: 13px; }
+        .hud-label { font-size: 12px; letter-spacing: 0.02em; }
+        .hud-box { padding: 7px 12px; min-height: 55px; border-radius: 15px; }
+        .time-pill { min-width: 82px; min-height: 55px; padding: 7px 9px; border-radius: 15px; }
+        .time-bar { width: 62px; }
+        .icon-btn { width: 41px; height: 41px; min-height: 41px; border-radius: 13px; }
+        .card { padding: 24px 20px 20px; }
+        #startOverlay { padding: 8px; }
+        #startOverlay .card { padding: 13px 16px 11px; }
+        #startOverlay .start-head { margin-bottom: 5px; }
+        #startOverlay .start-head h1 { font-size: 26px; }
+        #startOverlay .start-head .sub { font-size: 14px; line-height: 1.35; }
+        #startOverlay .start-head h1 { margin-bottom: 3px; }
+        #startOverlay .rules { gap: 6px; margin-bottom: 8px; }
+        .intro-talk { gap: 5px; margin-bottom: 7px; }
+        .talk { font-size: 13px; line-height: 1.35; padding: 5px 11px; }
+        .nick-row { margin-bottom: 4px; }
+        .nick-input { font-size: 17px; padding: 7px 14px; margin-bottom: 7px; }
+        .share-banner { padding: 6px 11px; margin-bottom: 7px; font-size: 13px; }
+        .share-btn { padding: 9px; margin-top: 7px; font-size: 15.5px; }
+        #startOverlay .rule { padding: 6px 10px; font-size: 13px; gap: 3px; }
+        #startOverlay .big-btn { padding: 12px; font-size: 19px; }
+        .card h1 { font-size: 29px; }
+        .start-head h1 { font-size: 27px; }
+        .start-head .sub { font-size: 15px; }
+        .duo-scene { width: 112px; }
+        .final-score { font-size: 44px; }
+        .hint { font-size: 14px; margin-top: 7px; }
         .hint .keys { display: none; }
-        .golden-badge { font-size: 10px; padding: 2px 6px; }
+        .golden-badge { font-size: 11px; padding: 2px 7px; }
+      }
+      @media (min-width: 561px) {
+        .stage { height: clamp(480px, 74dvh, 660px); }
+        #startOverlay { padding: 12px; }
+        #startOverlay .card { width: min(470px, 100%); padding: 14px 20px 12px; }
+        #startOverlay .start-head { margin-bottom: 5px; }
+        .intro-talk { gap: 5px; margin-bottom: 7px; }
+        .talk { padding: 5px 12px; line-height: 1.4; }
+        .nick-row { margin-bottom: 5px; }
+        .nick-input { padding: 8px 15px; margin-bottom: 8px; }
+        .share-banner { padding: 7px 12px; margin-bottom: 8px; }
+        #startOverlay .rules { gap: 6px; margin-bottom: 8px; }
+        #startOverlay .rule { padding: 7px 11px; gap: 3px; }
+        #startOverlay .big-btn { padding: 13px; }
+        .share-btn { padding: 10px; margin-top: 8px; }
       }
       @media (prefers-reduced-motion: reduce) {
         .time-num.low, .countdown.pop, .duo-scene { animation: none; }
@@ -645,10 +680,9 @@
 
       <section class="rank-panel" id="rankPanel" aria-label="순위표">
         <div class="rank-panel-head">
-          <h2>순위표</h2><span class="cnt" id="rankCnt"></span>
+          <h2>순위표</h2><span class="cnt" id="rankCnt"></span><span class="rank-scope">이 기기 기록 · 상위 10</span>
           <span class="my-rank" id="myRankFixed"></span>
         </div>
-        <p class="rank-note">서버 순위가 아니라 <b>이 기기 기록</b> · 닉네임별 최고 상위 10</p>
         <div class="rank-list" id="rankList"></div>
       </section>
     </main>
@@ -2262,6 +2296,7 @@
     </script>
   </body>
 </html>
+
 
 
 
