@@ -1158,6 +1158,12 @@
           updateHud(true);
         }
 
+        function trackEvent(name, params) {
+          try {
+            var gt = (window.parent && window.parent !== window && window.parent.gtag) || window.gtag;
+            if (typeof gt === "function") gt("event", name, params || {});
+          } catch (e) {}
+        }
         function startGame() {
           var nick = validNickname();
           if (!nick) {
@@ -1173,6 +1179,7 @@
             return;
           }
           nickname = nick;
+          trackEvent("game_start");
           nickInput.value = nick;
           lsSet(LS_NICK, nick);
           nickInput.classList.remove("invalid");
@@ -1382,6 +1389,7 @@
 
         function endGame() {
           state = "over";
+          trackEvent("game_end", { score: score, caught: caught, missed: missedCount, best_combo: bestCombo });
           pauseBtn.disabled = true;
           couponOverlay.hidden = true;
           clearGoldenUI();
@@ -2444,6 +2452,7 @@
     </script>
   </body>
 </html>
+
 
 
 
