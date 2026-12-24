@@ -46,13 +46,14 @@
       /* ---------- HUD ---------- */
       .hud {
         display: grid;
-        grid-template-columns: 1fr auto 1fr;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
         align-items: center;
         gap: 12px;
         margin-bottom: 12px;
       }
       .hud-box {
         position: relative;
+        min-width: 0;
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 16px;
@@ -64,7 +65,7 @@
       }
       .hud-box.right { align-items: flex-end; text-align: right; }
       .hud-label { font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); white-space: nowrap; }
-      .hud-value { font-size: 27px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .hud-value { display: block; max-width: 100%; overflow: hidden; font-size: 27px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
       .hud-value .unit { font-size: 14.5px; font-weight: 700; color: var(--muted); margin-left: 2px; }
       .golden-badge {
         display: none;
@@ -113,7 +114,7 @@
       .golden-ring-wrap .golden-ring { width: 34px; height: 34px; }
       .golden-coupon-icon { position: absolute; left: 50%; top: 50%; width: 22px; transform: translate(-50%, -50%); pointer-events: none; }
 
-      .hud-mid { display: flex; align-items: center; gap: 10px; }
+      .hud-mid { display: flex; align-items: center; gap: 10px; flex: none; }
       .time-pill {
         background: var(--surface);
         border: 1px solid var(--line);
@@ -507,14 +508,14 @@
         /* Taller stage (ranking scroll freed the height) so the larger
            start-card type still fits without clipping the buttons. */
         .stage { height: clamp(450px, 68dvh, 620px); border-radius: 19px; }
-        .hud { grid-template-columns: 1.3fr auto 0.8fr; gap: 7px; margin-bottom: 9px; }
+        .hud { grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 0.9fr); gap: 7px; margin-bottom: 9px; }
         .hud-mid { gap: 7px; }
         .hud-value, .time-num { font-size: 21.5px; }
         .hud-value .unit { font-size: 13px; }
         .hud-label { font-size: 12px; letter-spacing: 0.02em; }
-        .hud-box { padding: 7px 12px; min-height: 55px; border-radius: 15px; }
-        .time-pill { min-width: 82px; min-height: 55px; padding: 7px 9px; border-radius: 15px; }
-        .time-bar { width: 62px; }
+        .hud-box { padding: 7px 10px; min-height: 55px; border-radius: 15px; }
+        .time-pill { min-width: 70px; min-height: 55px; padding: 7px 8px; border-radius: 15px; }
+        .time-bar { width: 54px; }
         .icon-btn { width: 41px; height: 41px; min-height: 41px; border-radius: 13px; }
         .card { padding: 24px 20px 20px; }
         #startOverlay { padding: 8px; }
@@ -912,6 +913,8 @@
           basket.targetX = clamp(basket.targetX, basketMinX(), basketMaxX());
           buildBackground();
           draw();
+          fitHudValue(scoreVal);
+          fitHudValue(comboVal);
         }
 
         /* ---------- sound ---------- */
@@ -935,6 +938,33 @@
           gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(t); osc.stop(t + dur + 0.02);
+        }
+        // 햅틱: 웹은 navigator.vibrate(안드로이드만, iOS 사파리는 무시),
+        // 앱 웹뷰는 Flutter 채널/Swift 핸들러로 네이티브 햅틱을 울린다.
+        function haptic(kind) {
+          var patterns = {
+            catch: 30,
+            time: 40,
+            tick: 35,
+            miss: [60, 40, 60],
+            bad: [90, 40, 90],
+            coupon: [40, 50, 40, 50, 90],
+            go: 250
+          };
+          try {
+            if (navigator.vibrate) navigator.vibrate(patterns[kind] || 30);
+          } catch (e) {}
+          try {
+            if (window.MartgayoHaptic && window.MartgayoHaptic.postMessage) {
+              window.MartgayoHaptic.postMessage(kind);
+            }
+          } catch (e) {}
+          try {
+            if (window.webkit && window.webkit.messageHandlers &&
+                window.webkit.messageHandlers.martgayoHaptic) {
+              window.webkit.messageHandlers.martgayoHaptic.postMessage(kind);
+            }
+          } catch (e) {}
         }
         function sndCatch() {
           var step = Math.min(combo, 16);
@@ -1170,6 +1200,7 @@
               void countdownEl.offsetWidth;
               countdownEl.classList.add("pop");
               tone(440, 0.1, "triangle", 0.12);
+              haptic("tick");
               n--;
               setTimeout(step, 480);
             } else {
@@ -1178,6 +1209,7 @@
               void countdownEl.offsetWidth;
               countdownEl.classList.add("pop");
               tone(880, 0.18, "triangle", 0.16);
+              haptic("go");
               state = "playing";
               pauseBtn.disabled = false;
               setTimeout(function () { countdownEl.hidden = true; }, 420);
@@ -1339,10 +1371,20 @@
           return myRank;
         }
 
+        // 게임 종료/시작 화면 복귀 시 황금쿠폰 표시를 치운다.
+        // updateHud가 종료 뒤 다시 불리지 않아 타이머가 영수증 위에 남던 버그 방지.
+        function clearGoldenUI() {
+          goldenLeft = 0;
+          goldenTimer.classList.remove("on");
+          goldenToast.classList.remove("show");
+          goldenBadge.classList.remove("on");
+        }
+
         function endGame() {
           state = "over";
           pauseBtn.disabled = true;
           couponOverlay.hidden = true;
+          clearGoldenUI();
           sndEnd();
           var records = loadRecords();
           var prevBest = personalBest(records, nickname);
@@ -1420,6 +1462,7 @@
           pauseOverlay.hidden = true;
           pauseBtn.disabled = true;
           resetGame(false);
+          clearGoldenUI();
           refreshStartInfo();
           startOverlay.hidden = false;
           draw();
@@ -1587,6 +1630,7 @@
             }
             burst(it.x, basketTop() + 6, ["#14b86a", "#ffc531", "#8fe3b8", "#ffffff"], 12);
             sndCatch();
+            haptic("catch");
           } else if (it.type === "coupon") {
             couponsCaught++;
             goldenLeft += GOLDEN_SECONDS; // 중첩 시 연장
@@ -1597,6 +1641,7 @@
             burst(it.x, basketTop() + 6, ["#ffc531", "#ffe08a", "#ffffff"], 22);
             setReaction("wow", "mayo", "황금 쿠폰이다!", 1300);
             sndCoupon();
+            haptic("coupon");
           } else if (it.type === "time") {
             timeCaught++;
             timeLeft += 3;
@@ -1605,6 +1650,7 @@
             burst(it.x, basketTop() + 6, ["#4dabf7", "#a5d8ff", "#ffffff"], 18);
             setReaction("wow", "gayo", "시간 벌었어요!", 1200);
             sndTime();
+            haptic("time");
           } else {
             combo = 0;
             badCaught++;
@@ -1618,6 +1664,7 @@
             flashRed = 0.35;
             setReaction("bad", "mayo", "으악, 비싸!", 1200);
             sndBad();
+            haptic("bad");
           }
           updateHud();
         }
@@ -1694,6 +1741,7 @@
                 combo = 0;
                 addFloater(clamp(ix, 60, W - 60), H - 96, "MISS!", "#7a8a7f", true);
                 setPose("sad", 800);
+                haptic("miss");
                 updateHud();
               } else if (it.type === "bad") {
                 // 함정을 흘려보내면 GOOD! 콤보는 그대로 유지
@@ -1722,8 +1770,20 @@
           flashRed = Math.max(0, flashRed - dt * 1.4);
         }
 
+        // 숫자가 길어져도 HUD 카드 밖으로 넘치지 않게 글자 크기를 줄인다.
+        function fitHudValue(valueEl) {
+          var el = valueEl.parentElement;
+          if (!el || !el.clientWidth) return;
+          el.style.fontSize = "";
+          var size = parseFloat(window.getComputedStyle(el).fontSize);
+          while (size > 13 && el.scrollWidth > el.clientWidth) {
+            size -= 0.5;
+            el.style.fontSize = size + "px";
+          }
+        }
+
         function updateHud(force) {
-          if (force || hudCache.score !== score) { scoreVal.textContent = fmt(score); hudCache.score = score; }
+          if (force || hudCache.score !== score) { scoreVal.textContent = fmt(score); hudCache.score = score; fitHudValue(scoreVal); }
           var t = Math.ceil(timeLeft);
           if (force || hudCache.time !== t) {
             timeVal.textContent = t;
@@ -1735,6 +1795,7 @@
           if (force || hudCache.combo !== combo) {
             comboVal.textContent = combo;
             hudCache.combo = combo;
+            fitHudValue(comboVal);
           }
           var g = Math.ceil(goldenLeft);
           goldenTimer.classList.toggle("on", goldenLeft > 0 && (state === "playing" || state === "countdown"));
@@ -2372,9 +2433,8 @@
         /* ---------- init ---------- */
         if ("ResizeObserver" in window) {
           new ResizeObserver(resize).observe(stage);
-        } else {
-          window.addEventListener("resize", resize);
         }
+        window.addEventListener("resize", resize);
         resize();
         nickInput.value = lsGet(LS_NICK) || "";
         resetGame(false);
