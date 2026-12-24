@@ -6,6 +6,22 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>오늘의 특가 줍줍!</title>
+    <!-- Google tag (gtag.js): 웹에서 최상위 문서로 열릴 때만 자체 로드한다.
+         앱 WebView(file:// 등)에서는 로드하지 않아 이벤트도 보내지 않는다. -->
+    <script>
+      (function () {
+        if (!/^https?:$/.test(window.location.protocol)) return;
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { window.dataLayer.push(arguments); }
+        window.gtag = gtag;
+        gtag("js", new Date());
+        gtag("config", "G-1NEWSY1012");
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=G-1NEWSY1012";
+        document.head.appendChild(s);
+      })();
+    </script>
     <style>
       :root {
         color-scheme: light dark;
@@ -1160,7 +1176,7 @@
 
         function trackEvent(name, params) {
           try {
-            var gt = (window.parent && window.parent !== window && window.parent.gtag) || window.gtag;
+            var gt = window.gtag;
             if (typeof gt === "function") gt("event", name, params || {});
           } catch (e) {}
         }
@@ -2452,6 +2468,7 @@
     </script>
   </body>
 </html>
+
 
 
 
